@@ -15,11 +15,11 @@ Należy wykonywać zadania w podanej kolejności. Wszystkie zadania są wymagane
 2. **Powiązanie interfejsu JavaFX z modelem danych z Lab 1:** obsługa tabeli `TableView`, łańcucha `ObservableList` → `FilteredList` → `SortedList`, operacji CRUD, miar statystycznych na `BigDecimal`, wykresu `LineChart` oraz wielowątkowego importu CSV w klasie `Task`.
 3. **Adaptacyjny układ, motywy CSS i skalowanie HiDPI:** dynamiczne przełączanie orientacji `SplitPane` przy zmianie szerokości okna, stylizacja arkuszami CSS oraz obsługa trzech trybów motywu (`SYSTEM`, `LIGHT`, `DARK`) z zapisem preferencji.
 
-**Środowisko pracy:** **IntelliJ IDEA 2026.3** (stabilne wydanie GA, bez wersji EAP), **JDK 27 GA** (poziom języka 27 bez *preview*), **JavaFX 27** oraz Maven — szczegóły w [konfiguracji środowiska](../../srodowisko.html). Każdy krok w instrukcji wskazuje kolejno: **plik → miejsce w pliku → czynność (`dopisać` lub `zastąpić`) → widoczny wynik po kompilacji lub uruchomieniu**.
+**Środowisko pracy:** **IntelliJ IDEA 2026.3** (stabilne wydanie GA, bez wersji EAP), **JDK 27 GA** (poziom języka 27 bez *preview*), **JavaFX 27** oraz Maven — szczegóły w [konfiguracji środowiska](../../srodowisko.html).
 
 <figure class="image-example" markdown="1">
   <img src="assets/ekopanel-fx-main.png" alt="Docelowy wygląd głównego okna aplikacji EkoPanel w JavaFX 27 (motyw jasny) z 4 komponentami MetricCard, formularzem i tabelą">
-  <figcaption>Docelowy wygląd aplikacji EkoPanel w JavaFX 27 (motyw jasny) z kartami MetricCard, formularzem i tabelą danych GUS BDL.</figcaption>
+  <figcaption>Widok po imporcie observations.csv w zadaniu 2.7 i włączeniu jasnego motywu w zadaniu 2.8. Filtry ustawiono na UNEMP_RATE oraz wszystkie pięć województw. W projekcie startowym walidator dopuszcza lata 1990–2035. Taki zakres należy podać przy polu roku.</figcaption>
 </figure>
 
 <details markdown="1">
@@ -156,7 +156,7 @@ Dzięki rozdzieleniu warstwy modelu (`model`, `repository`, `service`, `io`) od 
 
    </details>
 
-   - **Sprawdzenie Zadania 2.1:** kliknąć ikonę **Reload All Maven Projects** w prawym panelu **Maven**, a następnie rozwinąć **`ekopanel-fx` → Lifecycle** i kliknąć dwukrotnie **`compile`** (nie uruchamiać jeszcze `javafx:run`, ponieważ klasa `FxApp` powstanie w Zadaniu 2.2). W dolnym oknie **Run** musi pojawić się komunikat **`BUILD SUCCESS`**, a w drzewie **External Libraries** muszą być widoczne pakiety `org.openjfx:javafx-controls:27` oraz `org.openjfx:javafx-fxml:27`.
+   - **Sprawdzenie Zadania 2.1:** kliknąć ikonę **Reload All Maven Projects** (`Ctrl+Shift+O`) w prawym panelu **Maven**, **odczekać, aż na dolnym pasku stanu IntelliJ IDEA całkowicie zniknie pasek postępu (`Resolving Maven dependencies…` oraz `Indexing…`)**, a następnie rozwinąć **`ekopanel-fx` → Lifecycle** i kliknąć dwukrotnie **`compile`** (nie uruchamiać jeszcze `javafx:run`, ponieważ klasa `FxApp` powstanie w Zadaniu 2.2). W dolnym oknie **Run** musi pojawić się komunikat **`BUILD SUCCESS`**, a w drzewie **External Libraries** muszą być widoczne pakiety `org.openjfx:javafx-controls:27` oraz `org.openjfx:javafx-fxml:27`. *(Jeżeli pojawi się komunikat `Source option 8 is no longer supported` i podpowiedź `Switch to 9`, nie należy klikać `Switch to 9` — należy sprawdzić obecność `<maven.compiler.release>27</maven.compiler.release>` w `pom.xml`, odczekać na koniec indeksowania i ponownie kliknąć **Reload All Maven Projects**).*
 
 **Wynik:** projekt buduje się z JavaFX 27 (`BUILD SUCCESS`) i współdzieli trójencjowy model GUS BDL z etapem z Lab 1.
 
@@ -174,15 +174,15 @@ flowchart LR
     M["FxApp.main(args)"] --> L["Application.launch(args)"]
     L --> S["start(Stage) — JavaFX Application Thread"]
     S --> F["FXMLLoader.load('/fxml/main-view.fxml')"]
-    F --> C["controller.setService(service) + new Scene(root, 1080, 720)"]
+    F --> C["controller.setService(service) + new Scene(root, 1240, 720)"]
     C --> W["stage.setScene(scene) + stage.show()"]
 ```
 
 - **Rola głównych kontenerów układu:**
-  - `BorderPane` dzieli okno na strefy `top` (menu i nagłówek), `center` (obszar roboczy) oraz `bottom` (pasek statusu).
+  - `BorderPane` dzieli okno na strefy `top` (menu, pasek filtrów i karty KPI), `center` (obszar roboczy z formularzem po lewej i zakładkami po prawej) oraz `bottom` (pasek statusu).
   - `HBox` i `VBox` układają dzieci w wierszu lub kolumnie; dopiero dodanie atrybutu `HBox.hgrow="ALWAYS"` (lub `VBox.vgrow="ALWAYS"`) przekazuje wybranemu dziecku wolną przestrzeń przy powiększaniu okna (dla kontrolek takich jak `ComboBox` należy dodatkowo ustawić `maxWidth="Infinity"`).
   - `FlowPane` zawija elementy o różnych szerokościach, natomiast `TilePane` nadaje wszystkim komórkom jednakowy rozmiar kafelka.
-  - `StackPane` układa warstwy jedna na drugiej — pozwala nałożyć `ProgressIndicator` nad zakładkami bez przesuwania kontrolek, gdy nieaktywna nakładka ma `visible="false" managed="false"`.
+  - `StackPane` układa warstwy jedna na drugiej — pozwala nałożyć `ProgressIndicator` nad obszarem roboczym bez przesuwania kontrolek, gdy nieaktywna nakładka ma `visible="false" managed="false"`.
 - **Składnia FXML i kolejność inicjalizacji kontrolera:**
   - Znaczniki z **wielkiej litery** tworzą obiekty klas zaimportowanych przez `<?import ...?>` (`<BorderPane>`, `<VBox>`, `<Label>`), natomiast znaczniki z **małej litery** wskazują właściwości rodzica (`<top>`, `<center>`, `<bottom>`, `<tabs>`, `<content>`).
   - Atrybut `fx:controller` wskazuje klasę kontrolera, `fx:id="statusLabel"` wstrzykuje utworzoną kontrolkę do pola `@FXML private Label statusLabel;`, a `onAction="#metoda"` podpina zdarzenie kliknięcia do metody `@FXML`.
@@ -192,7 +192,7 @@ flowchart LR
 
 Widok główny należy zbudować w czterech małych etapach, uruchamiając aplikację po każdym z nich.
 
-1. **Etap 1 — minimalne okno startowe i przekazanie serwisu (`MainController`, `main-view.fxml`, `FxApp`):**
+1. **Minimalne okno startowe i przekazanie serwisu (`MainController`, `main-view.fxml`, `FxApp`)**
    - **Plik:** `src/main/java/pl/uczelnia/ekopanel/fx/MainController.java` — utworzyć nową klasę kontrolera z pierwszymi polami widoku i metodą odbierającą `ObservationService`:
 
      <figure class="code-example" markdown="1">
@@ -222,7 +222,7 @@ Widok główny należy zbudować w czterech małych etapach, uruchamiając aplik
 
      </figure>
 
-   - **Plik:** `src/main/resources/fxml/main-view.fxml` — utworzyć nowy plik XML ze szkieletem `BorderPane`:
+   - **Plik:** `src/main/resources/fxml/main-view.fxml` — utworzyć nowy plik XML ze szkieletem `BorderPane` i dwuczęściowym paskiem statusu u dołu:
 
      <figure class="code-example" markdown="1">
      <figcaption>src/main/resources/fxml/main-view.fxml (nowy plik)</figcaption>
@@ -239,13 +239,17 @@ Widok główny należy zbudować w czterech małych etapach, uruchamiając aplik
                  styleClass="app-root">
          <top>
              <VBox spacing="8">
-                 <padding><Insets top="12" right="16" bottom="8" left="16"/></padding>
+                 <padding><Insets top="12" right="14" bottom="8" left="14"/></padding>
                  <Label text="EkoPanel — GUS BDL (Rynek pracy, wynagrodzenia i inwestycje)"
                         styleClass="page-title"/>
              </VBox>
          </top>
          <bottom>
-             <Label fx:id="statusLabel" text="Gotowe." maxWidth="Infinity" styleClass="status-bar"/>
+             <HBox styleClass="status-bar" alignment="CENTER_LEFT" spacing="12">
+                 <Label fx:id="statusLabel" text="Gotowe." wrapText="true"/>
+                 <Label fx:id="themeLabel" HBox.hgrow="ALWAYS" minWidth="-Infinity" maxWidth="Infinity"/>
+                 <Label text="BigDecimal scale=2, RoundingMode.HALF_UP" minWidth="-Infinity" styleClass="status-accent"/>
+             </HBox>
          </bottom>
      </BorderPane>
      ```
@@ -278,7 +282,7 @@ Widok główny należy zbudować w czterech małych etapach, uruchamiając aplik
              MainController controller = loader.getController();
              controller.setService(service);
 
-             Scene scene = new Scene(root, 1080, 720);
+             Scene scene = new Scene(root, 1240, 720);
              stage.setTitle("EkoPanel — GUS BDL");
              stage.setMinWidth(480);
              stage.setMinHeight(360);
@@ -294,33 +298,46 @@ Widok główny należy zbudować w czterech małych etapach, uruchamiając aplik
 
      </figure>
 
-   - **Sprawdzenie etapu 1:** w prawym panelu **Maven** rozwinąć **`ekopanel-fx` → Plugins → javafx** i kliknąć dwukrotnie **`javafx:run`**. Otwiera się okno o rozmiarze `1080 × 720` z tytułem paska okna `EkoPanel — GUS BDL`, nagłówkiem `EkoPanel — GUS BDL (Rynek pracy, wynagrodzenia i inwestycje)` u góry, pustym środkiem oraz napisem `Gotowe. Słowniki: 5 regionów, 3 wskaźniki.` na dolnym pasku statusu.
+   - **Sprawdzenie:** w prawym panelu **Maven** rozwinąć **`ekopanel-fx` → Plugins → javafx** i kliknąć dwukrotnie **`javafx:run`**. Otwiera się okno o rozmiarze `1240 × 720` z tytułem `EkoPanel — GUS BDL`, nagłówkiem u góry, pustym środkiem oraz napisem `Gotowe. Słowniki: 5 regionów, 3 wskaźniki.` na dolnym pasku statusu.
 
-2. **Etap 2 — ćwiczenie łączące FXML z Javą (`fx:id`, `@FXML`, `onAction`) oraz porównanie `FlowPane` i `TilePane`:**
+2. **Ćwiczenie łączące FXML z Javą (`fx:id`, `@FXML`, `onAction`), pasek filtrów (`hgrow`) i porównanie `FlowPane` z `TilePane`**
    - **Ćwiczenie z `onAction`:**
      - **Plik:** `src/main/resources/fxml/main-view.fxml` → wewnątrz `<VBox spacing="8">` w `<top>`: zmienić tymczasowo tekst etykiety tytułu na `"EkoPanel — test FXML"`, a bezpośrednio pod nią **dopisać** przycisk `<Button text="Sprawdź połączenie FXML" onAction="#onTestFxml"/>`.
      - **Plik:** `MainController.java` → wewnątrz klasy `MainController`: **dopisać** metodę `@FXML private void onTestFxml() { statusLabel.setText("FXML działa"); }`.
      - Uruchomić `javafx:run`: w nagłówku widoczny jest zmieniony tekst `"EkoPanel — test FXML"`, a kliknięcie przycisku zmienia tekst dolnego paska statusu na **`FXML działa`**.
-   - **Docelowy nagłówek i porównanie `FlowPane` z `TilePane`:**
-     - **Plik:** `MainController.java` → **usunąć** próbną metodę `onTestFxml()`, a pod polem `statusLabel` **dopisać** pola `@FXML private MenuBar menuBar;` oraz `@FXML private TilePane kpiPane;` (importując `javafx.scene.control.MenuBar` i `javafx.scene.layout.TilePane`).
-     - **Plik:** `src/main/resources/fxml/main-view.fxml` → **zastąpić** całą sekcję `<top>...</top>` poniższym układem z paskiem `MenuBar` i czterema kafelkami próbnymi (najpierw tymczasowo użyć `FlowPane` bez `fx:id`, a po sprawdzeniu zamienić go na `TilePane` jak poniżej):
+   - **Docelowa sekcja górna (`MenuBar`, pasek filtrów z `HBox.hgrow` oraz siatka `TilePane`):**
+     - **Plik:** `MainController.java` → **usunąć** próbną metodę `onTestFxml()`, a pod polem `statusLabel` **dopisać** pola górnego paska (importy `javafx.scene.control.*`, `javafx.scene.layout.TilePane` oraz `pl.uczelnia.ekopanel.model.Indicator`):
+       `@FXML private MenuBar menuBar;`, `@FXML private TilePane kpiPane;`, `@FXML private ComboBox<Indicator> filterIndicatorCombo;`, `@FXML private ComboBox<Region> filterRegionCombo;` oraz `@FXML private Button detailsButton;`. Zaimportować `pl.uczelnia.ekopanel.model.Region`.
+     - **Plik:** `src/main/resources/fxml/main-view.fxml` → **zastąpić** całą sekcję `<top>...</top>` układem zawierającym `MenuBar`, pasek filtrów `FlowPane` oraz siatkę czterech kafelków próbnych:
 
        <figure class="code-example" markdown="1">
        <figcaption>Sekcja &lt;top&gt; w src/main/resources/fxml/main-view.fxml (zastąpić dotychczasowe &lt;top&gt;)</figcaption>
 
        ```xml
        <top>
-           <VBox>
+           <VBox spacing="8">
                <MenuBar fx:id="menuBar"/>
-               <VBox spacing="8">
-                   <padding><Insets top="8" right="16" bottom="8" left="16"/></padding>
-                   <Label text="EkoPanel — GUS BDL (Rynek pracy, wynagrodzenia i inwestycje)"
-                          styleClass="page-title"/>
-                   <TilePane fx:id="kpiPane" hgap="10" vgap="10" prefColumns="4" tileAlignment="TOP_LEFT">
-                       <Label text="Liczba: 25"/>
-                       <Label text="Średnia: 6 562,80 PLN"/>
-                       <Label text="Mediana: 6 490,00 PLN"/>
-                       <Label text="Odchylenie: 1 298,97 PLN (d = 1 046,91 PLN)"/>
+               <VBox spacing="10">
+                   <padding><Insets top="2" right="12" bottom="8" left="12"/></padding>
+
+                   <FlowPane hgap="24" vgap="6" alignment="CENTER_LEFT" styleClass="filter-toolbar">
+                       <HBox fx:id="indicatorFilterGroup" spacing="8" alignment="CENTER_LEFT" prefWidth="505">
+                           <Label text="Wskaźnik GUS:" styleClass="toolbar-label"/>
+                           <ComboBox fx:id="filterIndicatorCombo" prefWidth="220" maxWidth="Infinity"
+                                     HBox.hgrow="ALWAYS" promptText="Wybierz wskaźnik GUS"/>
+                       </HBox>
+                       <HBox spacing="8" alignment="CENTER_LEFT">
+                           <Label text="Województwo:" styleClass="toolbar-label"/>
+                           <ComboBox fx:id="filterRegionCombo" prefWidth="265" promptText="Wszystkie województwa"/>
+                       </HBox>
+                       <Button fx:id="detailsButton" text="Szczegóły regionu (Ctrl+D)…" styleClass="btn-primary"/>
+                   </FlowPane>
+
+                   <TilePane fx:id="kpiPane" hgap="12" vgap="10" prefColumns="4" tileAlignment="TOP_LEFT">
+                       <Label text="LICZBA OBSERWACJI: 25"/>
+                       <Label text="ŚREDNIA I MEDIANA: 4,73 % / 4,30 %"/>
+                       <Label text="MIN – MAX: 2,70 % – 9,10 %"/>
+                       <Label text="ODCHYLENIE S / D: s = 1,66 % · d = 1,23 %"/>
                    </TilePane>
                </VBox>
            </VBox>
@@ -329,11 +346,13 @@ Widok główny należy zbudować w czterech małych etapach, uruchamiając aplik
 
        </figure>
 
-     - Dla porównania najpierw zmienić znacznik `TilePane` na `<FlowPane hgap="10" vgap="10">...</FlowPane>`, uruchomić `javafx:run` i zwęzić okno z `1080 px` do `520 px` (elementy mają nierówne szerokości zależne od napisu), a następnie przywrócić `<TilePane fx:id="kpiPane" ...>` z listingu powyżej.
-   - **Sprawdzenie etapu 2:** po uruchomieniu `javafx:run` z `TilePane` wszystkie cztery elementy zajmują kafelki o jednakowej szerokości i przy zwężeniu okna do `520 px` zawijają się w równą siatkę.
+     - **Dwa szybkie sprawdzenia układu:**
+       1. Usunąć `HBox.hgrow="ALWAYS"` z listy `filterIndicatorCombo` i uruchomić aplikację. Lista ma teraz szerokość `220`. Przywrócić atrybut i uruchomić ponownie. Lista wypełnia wolne miejsce obok etykiety `Wskaźnik GUS:`.
+       2. Tymczasowo zamienić `<TilePane fx:id="kpiPane" ...>` na `<FlowPane hgap="12" vgap="10">` i zwęzić okno do `520 px` (kafelki mają nierówne szerokości zależne od długości napisu), po czym przywrócić `<TilePane fx:id="kpiPane" ...>` z listingu powyżej.
+   - **Sprawdzenie:** na szerokim pasku widać dwie listy wyboru i przycisk szczegółów. Po zwężeniu okna druga grupa kontrolek przechodzi do następnego wiersza.
 
-3. **Etap 3 — część centralna `StackPane`, trzy zakładki `TabPane` i ukryta nakładka `loadingOverlay`:**
-   - **Plik:** `src/main/resources/fxml/main-view.fxml` → pomiędzy `</top>` a `<bottom>`: **dopisać** sekcję `<center>`:
+3. **Część centralna `StackPane`: `SplitPane` (lewy panel formularza + prawy `TabPane`) i nakładka `loadingOverlay`**
+   - **Plik:** `src/main/resources/fxml/main-view.fxml` → pomiędzy `</top>` a `<bottom>`: **dopisać** sekcję `<center>` dzielącą obszar roboczy za pomocą `SplitPane` na lewy panel formularza i prawy zespół zakładek `TabPane`:
 
      <figure class="code-example" markdown="1">
      <figcaption>Sekcja &lt;center&gt; dopisywana w src/main/resources/fxml/main-view.fxml</figcaption>
@@ -341,32 +360,49 @@ Widok główny należy zbudować w czterech małych etapach, uruchamiając aplik
      ```xml
      <center>
          <StackPane>
-             <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE">
-                 <tabs>
-                     <Tab text="Dane">
+             <SplitPane fx:id="dataSplit" dividerPositions="0.29" styleClass="workspace-split">
+                 <items>
+                     <ScrollPane fx:id="formScroll" fitToWidth="true" styleClass="card-panel">
                          <content>
-                             <SplitPane fx:id="dataSplit"/>
-                         </content>
-                     </Tab>
-                     <Tab text="Wykres">
-                         <content>
-                             <VBox fx:id="chartBox" spacing="10">
-                                 <padding><Insets top="10" right="16" bottom="10" left="16"/></padding>
+                             <VBox spacing="12">
+                                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                                 <Label text="Dodaj / edytuj obserwację GUS BDL" styleClass="section-title"/>
                              </VBox>
                          </content>
-                     </Tab>
-                     <Tab text="Kalkulator">
-                         <content>
-                             <VBox fx:id="calculatorBox" spacing="10">
-                                 <padding><Insets top="10" right="16" bottom="10" left="16"/></padding>
-                             </VBox>
-                         </content>
-                     </Tab>
-                 </tabs>
-             </TabPane>
-             <VBox fx:id="loadingOverlay" alignment="CENTER" spacing="8" visible="false" managed="false">
-                 <ProgressIndicator/>
-                 <Label text="Przetwarzanie danych GUS…"/>
+                     </ScrollPane>
+
+                     <TabPane fx:id="tabs" tabClosingPolicy="ALL_TABS">
+                         <tabs>
+                             <Tab fx:id="dataTab" closable="false" text="Tabela obserwacji (0)">
+                                 <content>
+                                     <VBox/>
+                                 </content>
+                             </Tab>
+                             <Tab closable="false" text="Wykres szeregu czasowego">
+                                 <content>
+                                     <VBox fx:id="chartBox" spacing="10">
+                                         <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                                     </VBox>
+                                 </content>
+                             </Tab>
+                         </tabs>
+                         <fx:define>
+                             <Tab fx:id="calculatorTab" closable="true" text="Kalkulator dynamiki">
+                                 <content>
+                                     <VBox fx:id="calculatorBox" spacing="12">
+                                         <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+                                     </VBox>
+                                 </content>
+                             </Tab>
+                         </fx:define>
+                     </TabPane>
+                 </items>
+             </SplitPane>
+
+             <VBox fx:id="loadingOverlay" alignment="CENTER" spacing="8"
+                   visible="false" managed="false" styleClass="loading-overlay">
+                 <ProgressIndicator maxWidth="48" maxHeight="48"/>
+                 <Label text="Przetwarzanie danych GUS BDL…" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
              </VBox>
          </StackPane>
      </center>
@@ -374,37 +410,31 @@ Widok główny należy zbudować w czterech małych etapach, uruchamiając aplik
 
      </figure>
 
-   - **Plik:** `MainController.java` → pod istniejącymi polami `@FXML`: **dopisać** pola `@FXML private TabPane tabs;`, `@FXML private SplitPane dataSplit;`, `@FXML private VBox chartBox;`, `@FXML private VBox calculatorBox;` oraz `@FXML private VBox loadingOverlay;` (importując `javafx.scene.control.*` oraz `javafx.scene.layout.VBox` — nie stosować importu z gwiazdką `javafx.scene.layout.*`, aby w dalszych krokach uniknąć kolizji nazwy `javafx.scene.layout.Region` z rekordem domenowym `Region`).
-   - **Sprawdzenie etapu 3:** po uruchomieniu `javafx:run` widoczne są trzy nieusuwalne zakładki (`Dane`, `Wykres`, `Kalkulator`), między którymi można się przełączać, a ukryta nakładka `loadingOverlay` nie przesuwa zakładek.
+   - **Plik:** `MainController.java` → pod istniejącymi polami `@FXML`: **dopisać** pola `@FXML private TabPane tabs;`, `@FXML private Tab dataTab;`, `@FXML private Tab calculatorTab;`, `@FXML private SplitPane dataSplit;`, `@FXML private VBox chartBox;`, `@FXML private VBox calculatorBox;` oraz `@FXML private VBox loadingOverlay;` (import `javafx.scene.layout.VBox` — nie stosować importu z gwiazdką `javafx.scene.layout.*`, aby w dalszych krokach uniknąć kolizji nazwy `javafx.scene.layout.Region` z rekordem domenowym `Region`).
+   - **Sprawdzenie:** po lewej widać nagłówek formularza, po prawej dwie zakładki `Tabela obserwacji (0)` i `Wykres szeregu czasowego`. `fx:define` przygotowuje kalkulator do otwarcia z menu w zadaniu 2.4.
 
-4. **Etap 4 — pasek filtra w `HBox` i ćwiczenie `HBox.hgrow="ALWAYS"`:**
-   - **Plik:** `src/main/resources/fxml/main-view.fxml` → wewnątrz zakładki `Dane`: **zastąpić** pusty znacznik `<SplitPane fx:id="dataSplit"/>` kontenerem zawierającym prawy panel z paskiem filtra (najpierw pominąć `HBox.hgrow="ALWAYS"` na `filterField`, a po obserwacji go dopisać):
+4. **Równomierne rozciąganie kafelków `kpiPane` na całą szerokość okna**
+   - Domyślny `TilePane` dobiera szerokość kafelka wyłącznie do jego zawartości i pozostawia pustą przestrzeń po prawej stronie szerokiego okna. Aby 4 karty wypełniały 100% szerokości okna przy dużym rozmiarze, a przy zwężaniu zawijały się do 2 lub 1 kolumny, w `MainController.java` **dopisać** metodę pomocniczą `updateKpiTileWidth(double paneWidth)`:
 
      <figure class="code-example" markdown="1">
-     <figcaption>Wnętrze zakładki Dane w main-view.fxml (zastąpić &lt;SplitPane fx:id="dataSplit"/&gt;)</figcaption>
+     <figcaption>Dopasowanie szerokości kafelków TilePane dopisywane w MainController.java</figcaption>
 
-     ```xml
-     <SplitPane fx:id="dataSplit">
-         <items>
-             <VBox spacing="8">
-                 <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
-                 <HBox spacing="8" alignment="CENTER_LEFT">
-                     <ComboBox fx:id="filterIndicatorCombo" promptText="Wskaźnik GUS"/>
-                     <TextField fx:id="filterField" promptText="Szukaj województwa lub kodu" HBox.hgrow="ALWAYS"/>
-                     <Button fx:id="importButton" text="Import CSV"/>
-                 </HBox>
-             </VBox>
-         </items>
-     </SplitPane>
+     ```java
+     private void updateKpiTileWidth(double paneWidth) {
+         if (paneWidth <= 40) return;
+         double hgap = kpiPane.getHgap();
+         int cols = paneWidth >= 990 ? 4 : (paneWidth >= 540 ? 2 : 1);
+         kpiPane.setPrefColumns(cols);
+         double tileW = Math.floor((paneWidth - (cols - 1) * hgap - 2) / cols);
+         kpiPane.setPrefTileWidth(Math.max(160, tileW));
+     }
      ```
 
      </figure>
 
-   - **Plik:** `MainController.java` → wśród pól `@FXML`: **dopisać** `@FXML private ComboBox<Indicator> filterIndicatorCombo;` (import `pl.uczelnia.ekopanel.model.Indicator`), `@FXML private TextField filterField;` oraz `@FXML private Button importButton;`.
-   - Najpierw usunąć tymczasowo atrybut `HBox.hgrow="ALWAYS"` z `filterField`, uruchomić `javafx:run` i poszerzyć okno — po prawej stronie przycisku `Import CSV` pozostaje puste miejsce. Następnie przywrócić `HBox.hgrow="ALWAYS"` i ponownie uruchomić `javafx:run`.
-   - **Sprawdzenie etapu 4:** pole `filterField` wypełnia całą wolną szerokość wiersza podczas zmiany rozmiaru okna.
+     *(Nasłuchiwacz `kpiPane.widthProperty()` zostanie podpięty w metodzie `initialize()` w Zadaniu 2.3).*
 
-**Wynik:** okno uruchamia się przez `javafx:run`, a struktura kontenerów pochodzi w całości z pliku FXML.
+**Wynik:** okno uruchamia się przez `javafx:run`, a dwukolumnowa struktura obszaru roboczego pochodzi w całości z pliku FXML.
 
 ## Zadanie 2.3. Reużywalny komponent `MetricCard` (`fx:root` + `/fxml/metric-card.fxml`)
 
@@ -416,11 +446,11 @@ Widok główny należy zbudować w czterech małych etapach, uruchamiając aplik
 Wzorzec `<fx:root type="javafx.scene.layout.VBox">` pozwala zdefiniować własny komponent JavaFX (`MetricCard extends VBox`), który ładuje swój układ z `/fxml/metric-card.fxml`, ustawiając w konstruktorze `loader.setRoot(this)` oraz `loader.setController(this)`.
 
 - **Brak `fx:controller` w szablonie:** W pliku `metric-card.fxml` nie umieszcza się atrybutu `fx:controller`, ponieważ kontrolerem jest sama instancja `this` przekazywana w kodzie Javy (jednoczesne podanie obu zgłasza `LoadException: Controller value already specified`).
-- **Właściwość `StringProperty` i konwencja JavaFX Beans:** Powiązanie `titleLabel.textProperty().bind(title)` automatycznie aktualizuje tekst etykiety przy każdej zmianie właściwości. Udostępnienie publicznego konstruktora bezargumentowego (bez `throws`) oraz metod `getTitle()`, `setTitle(String)` i `titleProperty()` sprawia, że w `main-view.fxml` można ustawiać tytuł bezpośrednio atrybutem XML: `<MetricCard fx:id="meanCard" title="Średnia (x̄)"/>`.
+- **Właściwość `StringProperty` i konwencja JavaFX Beans:** Powiązanie `titleLabel.textProperty().bind(title)` automatycznie aktualizuje tekst etykiety przy każdej zmianie właściwości. Udostępnienie publicznego konstruktora bezargumentowego (bez `throws`) oraz metod `getTitle()`, `setTitle(String)` i `titleProperty()` sprawia, że w `main-view.fxml` można ustawiać tytuł bezpośrednio atrybutem XML: `<MetricCard fx:id="meanCard" title="ŚREDNIA I MEDIANA"/>`.
 
 </details>
 
-1. **Krok 1 — utworzenie szablonu widoku karty (`metric-card.fxml`):**
+1. **Utworzenie szablonu widoku karty (`metric-card.fxml`)**
    - **Plik:** `src/main/resources/fxml/metric-card.fxml` — utworzyć nowy plik XML z korzeniem `<fx:root>` i trzema etykietami:
 
      <figure class="code-example" markdown="1">
@@ -439,14 +469,14 @@ Wzorzec `<fx:root type="javafx.scene.layout.VBox">` pozwala zdefiniować własny
              <Insets top="10" right="14" bottom="10" left="14"/>
          </padding>
          <Label fx:id="titleLabel" styleClass="metric-title"/>
-         <Label fx:id="valueLabel" text="—" styleClass="metric-value"/>
-         <Label fx:id="subtitleLabel" text="Brak danych" styleClass="metric-subtitle"/>
+         <Label fx:id="valueLabel" text="—" wrapText="true" styleClass="metric-value"/>
+         <Label fx:id="subtitleLabel" text="Brak danych" wrapText="true" styleClass="metric-subtitle"/>
      </fx:root>
      ```
 
      </figure>
 
-2. **Krok 2 — utworzenie klasy komponentu (`MetricCard.java`):**
+2. **Utworzenie klasy komponentu (`MetricCard.java`)**
    - **Plik:** `src/main/java/pl/uczelnia/ekopanel/fx/MetricCard.java` — utworzyć klasę komponentu łączącą szablon FXML z właściwością `title` oraz metodą `setMetric`:
 
      <figure class="code-example" markdown="1">
@@ -497,7 +527,7 @@ Wzorzec `<fx:root type="javafx.scene.layout.VBox">` pozwala zdefiniować własny
 
      </figure>
 
-3. **Krok 3 — osadzenie czterech instancji w `main-view.fxml` i sprawdzenie niezależności właściwości `title`:**
+3. **Osadzenie czterech instancji w `main-view.fxml` i sprawdzenie niezależności właściwości `title`**
    - **Plik:** `src/main/resources/fxml/main-view.fxml` → pod istniejącymi instrukcjami `<?import ...?>` na początku pliku: **dopisać** `<?import pl.uczelnia.ekopanel.fx.MetricCard?>`.
    - **Plik:** `src/main/resources/fxml/main-view.fxml` → wewnątrz `<TilePane fx:id="kpiPane" ...>`: **zastąpić** cztery tymczasowe etykiety `<Label>` czterema instancjami komponentu `<MetricCard>`:
 
@@ -505,23 +535,24 @@ Wzorzec `<fx:root type="javafx.scene.layout.VBox">` pozwala zdefiniować własny
      <figcaption>Karty KPI wewnątrz TilePane w main-view.fxml (zastąpić zawartość kpiPane)</figcaption>
 
      ```xml
-     <TilePane fx:id="kpiPane" hgap="10" vgap="10" prefColumns="4" tileAlignment="TOP_LEFT">
-         <MetricCard fx:id="countCard" title="Liczba obserwacji"/>
-         <MetricCard fx:id="meanCard" title="Średnia (x̄)"/>
-         <MetricCard fx:id="medianCard" title="Mediana (Me)"/>
-         <MetricCard fx:id="sdCard" title="Odchylenie (s / d)"/>
+     <TilePane fx:id="kpiPane" hgap="12" vgap="10" prefColumns="4" tileAlignment="TOP_LEFT">
+         <MetricCard fx:id="countCard" title="LICZBA OBSERWACJI" maxWidth="Infinity"/>
+         <MetricCard fx:id="meanCard" title="ŚREDNIA I MEDIANA" maxWidth="Infinity"/>
+         <MetricCard fx:id="medianCard" title="MIN – MAX" maxWidth="Infinity"/>
+         <MetricCard fx:id="sdCard" title="ODCHYLENIE S / D" maxWidth="Infinity"/>
      </TilePane>
      ```
 
      </figure>
 
-   - **Plik:** `MainController.java` → **dopisać** cztery pola `@FXML private MetricCard countCard, meanCard, medianCard, sdCard;` oraz metodę inicjalizującą:
+   - **Plik:** `MainController.java` → **dopisać** cztery pola `@FXML private MetricCard countCard, meanCard, medianCard, sdCard;` oraz metodę inicjalizującą z nasłuchiwaczem szerokości `kpiPane`:
 
      <figure class="code-example" markdown="1">
      <figcaption>Pola kart i metoda initialize() dopisywane w MainController.java</figcaption>
 
      ```java
      @FXML private MetricCard countCard;
+     @FXML private javafx.scene.layout.HBox indicatorFilterGroup;
      @FXML private MetricCard meanCard;
      @FXML private MetricCard medianCard;
      @FXML private MetricCard sdCard;
@@ -532,27 +563,30 @@ Wzorzec `<fx:root type="javafx.scene.layout.VBox">` pozwala zdefiniować własny
          meanCard.setMetric("—", "Brak danych");
          medianCard.setMetric("—", "Brak danych");
          sdCard.setMetric("—", "Brak danych");
+         indicatorFilterGroup.prefWidthProperty().bind(javafx.beans.binding.Bindings.min(505,
+                 root.widthProperty().subtract(66)));
+         kpiPane.widthProperty().addListener((obs, oldW, newW) -> updateKpiTileWidth(newW.doubleValue()));
      }
      ```
 
      </figure>
 
-   - **Sprawdzenie kroku 3:** uruchomić `javafx:run` — w nagłówku pojawiają się cztery karty z tytułami przekazanymi z pliku FXML i wartością `"—"`. Następnie w `main-view.fxml` zmienić tymczasowo atrybut `title` wyłącznie na drugiej karcie (`meanCard`) na `title="Średnia arytmetyczna"`, ponownie uruchomić `javafx:run` i potwierdzić, że zmienił się tytuł **tylko tej jednej instancji** (pozostałe trzy karty zachowały swoje nagłówki); po sprawdzeniu przywrócić `title="Średnia (x̄)"`.
+   - **Sprawdzenie:** uruchomić `javafx:run` — pod paskiem filtrów pojawiają się cztery równe karty rozciągnięte na całą szerokość okna z tytułami z pliku FXML i wartością `"—"`. Następnie w `main-view.fxml` zmienić tymczasowo atrybut `title` wyłącznie na drugiej karcie (`meanCard`) na `title="ŚREDNIA ARYTMETYCZNA"`, ponownie uruchomić `javafx:run` i potwierdzić, że zmienił się tytuł **tylko tej jednej instancji**; po sprawdzeniu przywrócić `title="ŚREDNIA I MEDIANA"`.
 
-4. **Krok 4 — sprawdzenie komponentu przy pustym stanie i zwężeniu okna:**
-   - W `MainController.initialize()` zmienić tymczasowo wywołanie dla drugiej karty na `meanCard.setMetric("6 562,80 PLN", "AVG_WAGE")`, pozostawiając `countCard.setMetric("—", "Brak danych")`.
-   - **Sprawdzenie kroku 4:** uruchomić `javafx:run` i zwęzić okno do minimalnej szerokości `480 px` — karty w `TilePane` zawijają się do kolejnych wierszy, a kwota `6 562,80 PLN` pozostaje w pełni czytelna bez ucinania cyfr (liczba wierszy w siatce zależy od aktualnego rozmiaru czcionki i skalowania ekranu). Po sprawdzeniu przywrócić `meanCard.setMetric("—", "Brak danych")`.
+4. **Sprawdzenie komponentu przy pustym stanie i zwężeniu okna**
+   - W `MainController.initialize()` zmienić tymczasowo wywołanie dla drugiej karty na `meanCard.setMetric("6 562,80 PLN / 6 490,00 PLN", "AVG_WAGE")`, pozostawiając `countCard.setMetric("—", "Brak danych")`.
+   - **Sprawdzenie:** uruchomić `javafx:run` i zwęzić okno z `1240 px` do `480 px` — karty w `TilePane` zawijają się z 4 kolumn do 2, a następnie 1 kolumny, natomiast kwota `6 562,80 PLN` pozostaje w pełni czytelna bez ucinania cyfr. Po sprawdzeniu przywrócić `meanCard.setMetric("—", "Brak danych")`.
 
-**Wynik:** cztery karty KPI w nagłówku są niezależnymi instancjami jednego reużywalnego komponentu FXML.
+**Wynik:** cztery karty KPI w nagłówku są niezależnymi instancjami jednego reużywalnego komponentu FXML wypełniającymi równomiernie szerokość okna.
 
 ## Zadanie 2.4. Formularz `GridPane`, `TableView` oraz rozbudowane `MenuBar` i `ContextMenu`
 
 📚 [Javadoc `MenuBar`](https://openjfx.io/javadoc/27/javafx.controls/javafx/scene/control/MenuBar.html) · [Javadoc `TableView`](https://openjfx.io/javadoc/27/javafx.controls/javafx/scene/control/TableView.html) · [Rozwiązywanie odwołań `$` w FXML](https://openjfx.io/javadoc/27/javafx.fxml/javafx/fxml/doc-files/introduction_to_fxml.html#variable_resolution)
 
 <details markdown="1">
-<summary><strong>Mnemoniki (_), skróty Shortcut+, kolejność odwołań $id oraz siatka GridPane w FXML</strong></summary>
+<summary><strong>Mnemoniki (<code>_</code>), skróty <code>Shortcut+</code>, kolejność odwołań <code>$id</code> oraz siatka <code>GridPane</code> w FXML</strong></summary>
 
-- **Mnemoniki i skróty klawiszowe:** Przy `mnemonicParsing="true"` znak `_` przed literą wyznacza mnemonik otwierany z klawiszem `Alt` (`_Plik` → `Alt+P`, `P_omoc` → `Alt+O`). W atrybucie `accelerator="Shortcut+O"` słowo `Shortcut` automatycznie oznacza `Ctrl` w Windows/Linux i `Cmd` w macOS, a cyfry zapisuje się jako `Shortcut+DIGIT1..DIGIT3`.
+- **Mnemoniki i skróty klawiszowe:** Przy `mnemonicParsing="true"` znak `_` przed literą wyznacza mnemonik otwierany z klawiszem `Alt` (`_Plik` → `Alt+P`, `P_omoc` → `Alt+O`). W atrybucie `accelerator="Shortcut+O"` słowo `Shortcut` automatycznie oznacza `Ctrl` w Windows/Linux i `Cmd` w macOS, a cyfry zapisuje się jako `Shortcut+1`, `Shortcut+2` i `Shortcut+3`.
 - **Jednoprzebiegowe rozwiązywanie zmiennych `$nazwa` w FXML:** Znak `$` (w `toggleGroup="$themeGroup"` oraz `labelFor="$yearField"`) wskazuje istniejący w przestrzeni nazw obiekt o danym `fx:id`. Ponieważ `FXMLLoader` czyta plik XML z góry na dół w jednym przebiegu, element posiadający `fx:id="yearField"` **musi być zadeklarowany w pliku XML wcześniej** niż odwołująca się do niego etykieta z `labelFor="$yearField"`. W `GridPane` kolejność znaczników w XML nie wpływa na układ na ekranie, ponieważ o położeniu wizualnym decydują atrybuty `GridPane.rowIndex` oraz `GridPane.columnIndex`.
 - **Ograniczenia kolumn w `GridPane`:** W sekcji `<columnConstraints>` pierwsza `<ColumnConstraints hgrow="NEVER"/>` utrzymuje stałą szerokość etykiet, a druga `<ColumnConstraints hgrow="ALWAYS"/>` rozciąga kolumnę pól wejściowych (`ComboBox` wymaga dodatkowo `maxWidth="Infinity"`).
 
@@ -560,7 +594,7 @@ Wzorzec `<fx:root type="javafx.scene.layout.VBox">` pozwala zdefiniować własny
 
 Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych uruchomieniach.
 
-1. **Etap 1a — pierwsza działająca akcja w `MenuBar` (`Pomoc → O programie EkoPanel`):**
+1. **Pierwsza działająca akcja w `MenuBar` (`Pomoc → O programie EkoPanel`)**
    - **Plik:** `src/main/resources/fxml/main-view.fxml` → w sekcji `<top>`: **zastąpić** pusty znacznik `<MenuBar fx:id="menuBar"/>` paskiem z jednym menu `P_omoc`:
 
      <figure class="code-example" markdown="1">
@@ -600,9 +634,9 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
 
      </figure>
 
-   - **Sprawdzenie etapu 1a:** uruchomić `javafx:run`, nacisnąć `Alt+O` i wybrać `O programie EkoPanel` — otwiera się okno dialogowe z opisem zbioru i wersją JDK 27.
+   - **Sprawdzenie:** uruchomić `javafx:run`, nacisnąć `Alt+O` i wybrać `O programie EkoPanel` — otwiera się okno dialogowe z opisem zbioru i wersją JDK 27.
 
-2. **Etap 1b — pełny pasek czterech menu (`_Plik`, `_Widok`, `_Motyw`, `P_omoc`) i przełączanie zakładek:**
+2. **Pełny pasek czterech menu (`_Plik`, `_Dane GUS`, `_Widok`, `P_omoc`) i przełączanie zakładek**
    - **Plik:** `src/main/resources/fxml/main-view.fxml` → **zastąpić** blok `<MenuBar fx:id="menuBar">...</MenuBar>` pełną definicją czterech menu:
 
      <figure class="code-example" markdown="1">
@@ -612,32 +646,24 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
      <MenuBar fx:id="menuBar">
          <menus>
              <Menu text="_Plik" mnemonicParsing="true">
-                 <items>
-                     <MenuItem text="Importuj pakiet GUS CSV…" accelerator="Shortcut+O" onAction="#onImport"/>
-                     <MenuItem text="Nowa obserwacja" accelerator="Shortcut+N" onAction="#onNew"/>
-                     <MenuItem text="Zapisz" accelerator="Shortcut+S" onAction="#onSave"/>
-                     <SeparatorMenuItem/>
-                     <MenuItem text="Zakończ" accelerator="Shortcut+Q" onAction="#onExit"/>
-                 </items>
+                 <MenuItem text="Importuj pakiet GUS CSV…" accelerator="Shortcut+O" onAction="#onImport"/>
+                 <MenuItem text="Zakończ" accelerator="Shortcut+Q" onAction="#onExit"/>
+             </Menu>
+             <Menu text="_Dane GUS" mnemonicParsing="true">
+                 <MenuItem text="Nowa obserwacja" accelerator="Shortcut+N" onAction="#onNew"/>
+                 <MenuItem text="Zapisz" accelerator="Shortcut+S" onAction="#onSave"/>
+                 <MenuItem text="Szczegóły regionu…" accelerator="Shortcut+D" onAction="#onShowRegionDetails"/>
              </Menu>
              <Menu text="_Widok" mnemonicParsing="true">
-                 <items>
-                     <MenuItem text="Zakładka Dane" accelerator="Shortcut+DIGIT1" onAction="#onShowDataTab"/>
-                     <MenuItem text="Zakładka Wykres" accelerator="Shortcut+DIGIT2" onAction="#onShowChartTab"/>
-                     <MenuItem text="Zakładka Kalkulator" accelerator="Shortcut+DIGIT3" onAction="#onShowCalculatorTab"/>
-                     <SeparatorMenuItem/>
-                     <MenuItem text="Szczegóły wybranego regionu…" accelerator="Shortcut+I" onAction="#onShowRegionDetails"/>
-                 </items>
-             </Menu>
-             <Menu text="_Motyw" mnemonicParsing="true">
-                 <fx:define>
-                     <ToggleGroup fx:id="themeGroup"/>
-                 </fx:define>
-                 <items>
+                 <MenuItem text="Tabela obserwacji" accelerator="Shortcut+1" onAction="#onShowDataTab"/>
+                 <MenuItem text="Wykres szeregu czasowego" accelerator="Shortcut+2" onAction="#onShowChartTab"/>
+                 <MenuItem text="Kalkulator dynamiki" accelerator="Shortcut+3" onAction="#onShowCalculatorTab"/>
+                 <Menu text="Motyw">
+                     <fx:define><ToggleGroup fx:id="themeGroup"/></fx:define>
                      <RadioMenuItem fx:id="systemThemeItem" text="Systemowy" toggleGroup="$themeGroup" selected="true" onAction="#onThemeChange"/>
                      <RadioMenuItem fx:id="lightThemeItem" text="Jasny" toggleGroup="$themeGroup" onAction="#onThemeChange"/>
                      <RadioMenuItem fx:id="darkThemeItem" text="Ciemny" toggleGroup="$themeGroup" onAction="#onThemeChange"/>
-                 </items>
+                 </Menu>
              </Menu>
              <Menu text="P_omoc" mnemonicParsing="true">
                  <items>
@@ -662,7 +688,10 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
 
      @FXML private void onShowDataTab() { tabs.getSelectionModel().select(0); }
      @FXML private void onShowChartTab() { tabs.getSelectionModel().select(1); }
-     @FXML private void onShowCalculatorTab() { tabs.getSelectionModel().select(2); }
+     @FXML private void onShowCalculatorTab() {
+         if (!tabs.getTabs().contains(calculatorTab)) tabs.getTabs().add(calculatorTab);
+         tabs.getSelectionModel().select(calculatorTab);
+     }
      @FXML private void onExit() { javafx.application.Platform.exit(); }
 
      @FXML private void onNew() { statusLabel.setText("Akcja Nowa — obsługa zostanie dodana w Zadaniu 2.5."); }
@@ -674,44 +703,43 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
 
      </figure>
 
-   - **Sprawdzenie etapu 1b:** uruchomić `javafx:run`, nacisnąć kolejno `Ctrl+2`, `Ctrl+3` i `Ctrl+1` (zakładki przełączają się), a następnie `Ctrl+S` — na pasku statusu pojawia się komunikat `Akcja Zapisz — obsługa zostanie dodana w Zadaniu 2.5.`.
+   - **Sprawdzenie:** na przycisku `detailsButton` w `main-view.fxml` dopisać `onAction="#onShowRegionDetails"`. Uruchomić `javafx:run`, nacisnąć kolejno `Ctrl+2`, `Ctrl+3` i `Ctrl+1` (zakładki przełączają się), a następnie `Ctrl+S` — na pasku statusu pojawia się komunikat `Akcja Zapisz — obsługa zostanie dodana w Zadaniu 2.5.`.
 
-3. **Etap 2 — formularz `GridPane` w lewej części `dataSplit` i wybór `PL82` oraz `UNEMP_RATE` po kodzie:**
-   - **Plik:** `src/main/resources/fxml/main-view.fxml` → na znaczniku `<SplitPane fx:id="dataSplit">` dopisać atrybut `dividerPositions="0.32"`, a wewnątrz jego sekcji `<items>` jako **pierwszy** element (przed istniejącym prawym `<VBox spacing="8">`) **dopisać** `<ScrollPane fitToWidth="true">` z formularzem (w każdym wierszu pole z `fx:id` umieszczono przed etykietą z `labelFor="$..."`):
+3. **Formularz `GridPane` w lewej części `dataSplit` i wybór `PL82` oraz `UNEMP_RATE` po kodzie**
+   - W `main-view.fxml` odszukać `<ScrollPane fx:id="formScroll" ...>` z zadania 2.2 i **zastąpić cały ten element** poniższym formularzem. W `dataSplit` pozostają dokładnie dwa elementy, `formScroll` oraz `tabs`.
 
      <figure class="code-example" markdown="1">
-     <figcaption>Lewy panel formularza dopisywany na początku &lt;SplitPane&gt;&lt;items&gt; w main-view.fxml</figcaption>
+     <figcaption>Lewy panel formularza zastępujący istniejący formScroll w main-view.fxml</figcaption>
 
      ```xml
-     <ScrollPane fitToWidth="true">
+     <ScrollPane fx:id="formScroll" styleClass="card-panel" fitToWidth="true">
          <content>
              <VBox spacing="10">
                  <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+                 <Label text="Dodaj / edytuj obserwację GUS BDL" styleClass="section-title"/>
                  <GridPane hgap="8" vgap="8">
                      <columnConstraints>
-                         <ColumnConstraints hgrow="NEVER" minWidth="110"/>
+                         <ColumnConstraints hgrow="NEVER" minWidth="140" halignment="RIGHT"/>
                          <ColumnConstraints hgrow="ALWAYS"/>
                      </columnConstraints>
 
-                     <TextField fx:id="yearField" text="2025" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                     <Label text="_Rok" mnemonicParsing="true" labelFor="$yearField" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-
-                     <ComboBox fx:id="regionCombo" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                     <Label text="_Województwo" mnemonicParsing="true" labelFor="$regionCombo" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-
-                     <ComboBox fx:id="indicatorCombo" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                     <Label text="W_skaźnik GUS" mnemonicParsing="true" labelFor="$indicatorCombo" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-
-                     <TextField fx:id="valueField" text="5,80" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-                     <Label text="W_artość" mnemonicParsing="true" labelFor="$valueField" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-
-                     <CheckBox fx:id="includedBox" text="Uwzględnij w analizie" selected="true" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                     <ComboBox fx:id="regionCombo" minWidth="40" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                     <Label text="_Województwo:" mnemonicParsing="true" labelFor="$regionCombo"/>
+                     <ComboBox fx:id="indicatorCombo" minWidth="40" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                     <Label text="W_skaźnik:" mnemonicParsing="true" labelFor="$indicatorCombo" GridPane.rowIndex="1"/>
+                     <TextField fx:id="yearField" text="2024" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                     <Label text="_Rok (1990–2035):" mnemonicParsing="true" labelFor="$yearField" GridPane.rowIndex="2"/>
+                     <TextField fx:id="valueField" text="6,10" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                     <Label text="W_artość (BigDecimal):" mnemonicParsing="true" labelFor="$valueField" GridPane.rowIndex="3"/>
+                     <TextField fx:id="unitField" editable="false" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                     <Label text="Jednostka:" labelFor="$unitField" GridPane.rowIndex="4"/>
+                     <TextField text="GUS BDL" editable="false" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                     <Label text="Źródło:" GridPane.rowIndex="5"/>
                  </GridPane>
+                 <CheckBox fx:id="includedBox" text="Dane zweryfikowane w rejestrze GUS" selected="true" wrapText="true"/>
                  <FlowPane hgap="8" vgap="8">
-                     <Button text="Nowa" onAction="#onNew"/>
-                     <Button text="Zapisz" defaultButton="true" onAction="#onSave"/>
-                     <Button fx:id="deleteButton" text="Usuń" onAction="#onDelete"/>
-                     <Button text="Szczegóły regionu…" onAction="#onShowRegionDetails"/>
+                     <Button fx:id="saveButton" text="Dodaj rekord" styleClass="btn-primary" defaultButton="true" onAction="#onSave"/>
+                     <Button fx:id="deleteButton" text="Usuń zaznaczony" onAction="#onDelete"/>
                  </FlowPane>
              </VBox>
          </content>
@@ -731,6 +759,8 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
      @FXML private ComboBox<Indicator> indicatorCombo;
      @FXML private TextField valueField;
      @FXML private CheckBox includedBox;
+     @FXML private Button saveButton;
+     @FXML private TextField unitField;
      @FXML private Button deleteButton;
 
      @FXML private void onDelete() { statusLabel.setText("Akcja Usuń — obsługa zostanie dodana w Zadaniu 2.5."); }
@@ -752,24 +782,26 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
 
      </figure>
 
-   - **Sprawdzenie etapu 2:** uruchomić `javafx:run` — po lewej stronie zakładki `Dane` widoczny jest formularz z wybranym województwem `PL82 — Podkarpackie` i wskaźnikiem `UNEMP_RATE (%)`, a naciśnięcie `Alt+R` przenosi kursor bezpośrednio do pola roku `2025`.
+   - Na końcu `initialize()` dopisać `indicatorCombo.valueProperty().addListener((o, prev, ind) -> unitField.setText(ind == null ? "" : ind.unit()));`. Aby w formularzu wyświetlić sam kod, ustawić `indicatorCombo.setButtonCell(new ListCell<Indicator>() { @Override protected void updateItem(Indicator ind, boolean empty) { super.updateItem(ind, empty); setText(empty || ind == null ? null : ind.code()); } });`.
+   - **Sprawdzenie:** formularz pokazuje kolejno `PL82 — Podkarpackie`, `UNEMP_RATE`, `2024`, `6,10`, `%` i `GUS BDL`. Po wyborze `AVG_WAGE` jednostka zmienia się na `PLN`. W pakiecie ćwiczeniowym `included` określa, które obserwacje użytkownik zatwierdził do obliczeń. Kolumna `Weryfikacja` pokazuje tę lokalną decyzję.
 
-4. **Etap 3 — tabela `TableView` z 7 kolumnami i `ContextMenu` w prawej części `dataSplit`:**
-   - **Plik:** `src/main/resources/fxml/main-view.fxml` → w prawym `<VBox spacing="8">` wewnątrz `dataSplit`: dopisać `onAction="#onImport"` na przycisku `importButton`, a bezpośrednio pod paskiem `HBox` filtrów **dopisać** `<TableView fx:id="table">`:
+4. **Tabela `TableView` z 8 kolumnami i `ContextMenu` w prawej części `dataSplit`**
+   - W `main-view.fxml` odszukać `<Tab fx:id="dataTab" ...>`. W jego `<content>` **zastąpić pusty `<VBox/>`** poniższym `TableView`. Przycisk do importu jest już dostępny w menu `Plik`.
 
      <figure class="code-example" markdown="1">
-     <figcaption>Tabela i menu kontekstowe dopisywane pod paskiem HBox w prawym VBox w main-view.fxml</figcaption>
+     <figcaption>Tabela i menu kontekstowe wewnątrz zakładki dataTab w main-view.fxml</figcaption>
 
      ```xml
      <TableView fx:id="table" VBox.vgrow="ALWAYS">
          <columns>
-             <TableColumn fx:id="yearCol" text="Rok" prefWidth="70"/>
-             <TableColumn fx:id="regionCodeCol" text="Kod reg." prefWidth="80"/>
+             <TableColumn fx:id="regionCodeCol" text="Kod" prefWidth="70"/>
              <TableColumn fx:id="regionNameCol" text="Województwo" prefWidth="140"/>
-             <TableColumn fx:id="indicatorCol" text="Wskaźnik" prefWidth="130"/>
-             <TableColumn fx:id="valueCol" text="Wartość" prefWidth="110"/>
+             <TableColumn fx:id="indicatorCol" text="Wskaźnik GUS" prefWidth="130"/>
+             <TableColumn fx:id="yearCol" text="Rok" prefWidth="70" styleClass="number-col"/>
+             <TableColumn fx:id="valueCol" text="Wartość" prefWidth="100" styleClass="number-col"/>
              <TableColumn fx:id="unitCol" text="Jedn." prefWidth="65"/>
-             <TableColumn fx:id="includedCol" text="Analiza" prefWidth="75"/>
+             <TableColumn fx:id="sourceCol" text="Źródło" prefWidth="100"/>
+             <TableColumn fx:id="includedCol" text="Weryfikacja" prefWidth="105"/>
          </columns>
          <contextMenu>
              <ContextMenu>
@@ -786,7 +818,7 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
 
      </figure>
 
-   - **Plik:** `MainController.java` → **dopisać** pola 7 kolumn tabeli oraz dwie metody tymczasowe dla `ContextMenu` (importy `java.math.BigDecimal` i `pl.uczelnia.ekopanel.model.Observation`):
+   - **Plik:** `MainController.java` → **dopisać** pola 8 kolumn tabeli oraz dwie metody tymczasowe dla `ContextMenu` (importy `java.math.BigDecimal` i `pl.uczelnia.ekopanel.model.Observation`):
 
      <figure class="code-example" markdown="1">
      <figcaption>Pola TableView i metody ContextMenu dopisywane w MainController.java</figcaption>
@@ -800,6 +832,7 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
      @FXML private TableColumn<Observation, BigDecimal> valueCol;
      @FXML private TableColumn<Observation, String> unitCol;
      @FXML private TableColumn<Observation, Boolean> includedCol;
+     @FXML private TableColumn<Observation, String> sourceCol;
 
      @FXML private void onEditSelected() { statusLabel.setText("Edycja wiersza — obsługa zostanie dodana w Zadaniu 2.5."); }
      @FXML private void onShowOnChart() { statusLabel.setText("Wykres regionu — obsługa zostanie dodana w Zadaniu 2.7."); }
@@ -807,7 +840,7 @@ Rozbudowę paska menu, formularza i tabeli należy wykonać w czterech małych u
 
      </figure>
 
-   - **Sprawdzenie etapu 3:** uruchomić `javafx:run` — okno dzieli się uchwytem `SplitPane` na formularz i tabelę z 7 nagłówkami kolumn, a kliknięcie prawym przyciskiem myszy na obszarze tabeli otwiera menu kontekstowe.
+   - **Sprawdzenie:** uruchomić `javafx:run` — okno dzieli się uchwytem `SplitPane` na formularz i tabelę z 8 nagłówkami kolumn, a kliknięcie prawym przyciskiem myszy na obszarze tabeli otwiera menu kontekstowe.
 
 **Wynik:** formularz i tabela obsługują trzy encje GUS BDL, a wszystkie operacje są dostępne z paska `MenuBar`, skrótów klawiszowych oraz `ContextMenu`.
 
@@ -825,7 +858,8 @@ flowchart LR
     M["masterRows (ObservableList)"] --> F["filtered (FilteredList)"]
     F --> S["sorted (SortedList)"]
     S --> T["TableView (widok wierszy)"]
-    F --> K["MetricCard + LineChart"]
+    F --> K["MetricCard"]
+    M --> W["LineChart: wskaźnik wykresu i filtr województwa"]
 ```
 
 - **Jedno źródło prawdy (`masterRows`):** Wszystkie zmiany zbioru danych wykonuje się **wyłącznie** na liście źródłowej `masterRows`, ponieważ `FilteredList` i `SortedList` są widokami tylko do odczytu (`add`/`remove` zgłasza `UnsupportedOperationException`). W odróżnieniu od `JTable` ze Swinga metoda `table.getSelectionModel().getSelectedItem()` zwraca bezpośrednio zaznaczony rekord `Observation`, bez ręcznego przeliczania indeksów widoku.
@@ -837,7 +871,7 @@ flowchart LR
 
 Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchamianych etapach.
 
-1. **Etap 1 — podłączenie łańcucha kolekcji, wspólnego formattera `nf`, fabryk kolumn i jednego wiersza kontrolnego:**
+1. **Podłączenie łańcucha kolekcji, wspólnego formattera `nf`, fabryk kolumn i jednego wiersza kontrolnego**
    - **Plik:** `MainController.java` → na poziomie pól klasy (pod `private ObservationService service;`): **dopisać** kolekcje, mapy słownikowe, serwis statystyczny, pole `NumberFormat nf` do prezentacji, metodę `formatForEdit(...)` do pól edycji oraz metodę `reloadDictionaries()` (wymagane importy: `java.math.RoundingMode`, `java.text.NumberFormat`, `java.util.*`, `javafx.beans.property.*`, `javafx.collections.*`, `javafx.collections.transformation.*`, `pl.uczelnia.ekopanel.model.Statistics`, `pl.uczelnia.ekopanel.service.*`):
 
      <figure class="code-example" markdown="1">
@@ -885,7 +919,7 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
 
      </figure>
 
-   - **Plik:** `MainController.java` → na końcu istniejącej metody `initialize()` (pod czterema wywołaniami `setMetric("—", "Brak danych")`): **dopisać** konfigurację `sorted`, przypisanie danych do `table` oraz fabryki 7 kolumn:
+   - **Plik:** `MainController.java` → na końcu istniejącej metody `initialize()` (pod czterema wywołaniami `setMetric("—", "Brak danych")`): **dopisać** konfigurację `sorted`, przypisanie danych do `table` oraz fabryki 8 kolumn:
 
      <figure class="code-example" markdown="1">
      <figcaption>Fragment dopisywany na końcu metody MainController.initialize()</figcaption>
@@ -906,6 +940,7 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
          Indicator ind = indicatorsByCode.get(c.getValue().indicatorCode());
          return new SimpleStringProperty(ind != null ? ind.unit() : "");
      });
+     sourceCol.setCellValueFactory(c -> new SimpleStringProperty("GUS BDL"));
      includedCol.setCellValueFactory(c -> new SimpleBooleanProperty(c.getValue().included()));
 
      valueCol.setCellFactory(col -> new TableCell<>() {
@@ -938,9 +973,9 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
 
      </figure>
 
-   - **Sprawdzenie etapu 1:** uruchomić `javafx:run` — w `TableView` widoczny jest jeden kompletny wiersz: `2024` | `PL82` | `Podkarpackie` | `UNEMP_RATE` | `6,10` | `%` | `true`.
+   - **Sprawdzenie:** pierwszy wiersz tabeli zawiera `PL82 | Podkarpackie | UNEMP_RATE | 2024 | 6,10 | % | GUS BDL | true`. W punkcie 5 flagę logiczną zastąpi tekst `Tak` lub `Nie`.
 
-2. **Etap 2 — dodawanie i edycja obserwacji przez formularz (`onNew`, `onSave`, `onEditSelected`):**
+2. **Dodawanie i edycja obserwacji przez formularz (`onNew`, `onSave`, `onEditSelected`)**
    - **Plik:** `MainController.java` → na końcu metody `initialize()`: **dopisać** nasłuchiwacz zaznaczenia wiersza wypełniający formularz:
      `table.getSelectionModel().selectedItemProperty().addListener((obs, oldRow, newRow) -> { if (newRow != null) fillForm(newRow); });`
    - **Plik:** `MainController.java` → **dopisać** pole `private Long editedId = null;`, metody pomocnicze `fillForm(...)` i `showError(...)`, a następnie **zastąpić** tymczasowe metody `onNew()`, `onSave()` oraz `onEditSelected()` poniższym kodem:
@@ -953,6 +988,7 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
 
      private void fillForm(Observation obs) {
          editedId = obs.id();
+         saveButton.setText("Zapisz zmiany");
          yearField.setText(String.valueOf(obs.year()));
          Region reg = regionsByCode.get(obs.regionCode());
          if (reg != null) regionCombo.setValue(reg);
@@ -982,6 +1018,7 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
      @FXML
      private void onNew() {
          editedId = null;
+         saveButton.setText("Dodaj rekord");
          table.getSelectionModel().clearSelection();
          yearField.setText("2025");
          valueField.setText("5,80");
@@ -1008,6 +1045,7 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
                      indicator.code(), value, includedBox.isSelected()));
              masterRows.setAll(service.findAllObservations());
              editedId = null;
+             saveButton.setText("Dodaj rekord");
              table.getSelectionModel().clearSelection();
              statusLabel.setText("Zapisano obserwację.");
          } catch (IllegalArgumentException ex) {
@@ -1018,10 +1056,10 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
 
      </figure>
 
-   - **Sprawdzenie etapu 2:** uruchomić `javafx:run` i kliknąć `Zapisz` dla domyślnego formularza (`2025 / PL82 / UNEMP_RATE / 5,80`) — w tabeli pojawia się drugi wiersz (`2025`, `5,80`). Kliknąć wiersz `2025` w tabeli, zmienić wartość w polu na `5,60` i kliknąć `Zapisz` — wiersz zmienia wartość na `5,60`. Kliknąć `Nowa` i ponownie `Zapisz` dla `2025 / PL82 / UNEMP_RATE` — pojawia się okno błędu `Obserwacja dla tego roku, regionu i wskaźnika już istnieje.`.
+   - **Sprawdzenie:** nacisnąć `Ctrl+N`, sprawdzić `2025 / PL82 / UNEMP_RATE / 5,80` i kliknąć `Dodaj rekord`. Zaznaczyć nowy wiersz, wpisać `5,60` i kliknąć `Zapisz zmiany`. W tabeli widać `5,60`. Ponownie nacisnąć `Ctrl+N` i kliknąć `Dodaj rekord`. Pojawia się komunikat `Obserwacja dla tego roku, regionu i wskaźnika już istnieje.`.
 
-3. **Etap 3 — usuwanie obserwacji z reaktywnym wiązaniem `disableProperty` (`onDelete`):**
-   - **Plik:** `MainController.java` → na końcu metody `initialize()`: **dopisać** wiązanie blokujące przycisk `Usuń` przy braku zaznaczenia:
+3. **Usuwanie obserwacji z reaktywnym wiązaniem `disableProperty` (`onDelete`)**
+   - **Plik:** `MainController.java` → na końcu metody `initialize()`: **dopisać** wiązanie blokujące przycisk `Usuń zaznaczony` przy braku zaznaczenia:
      `deleteButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());`
    - **Plik:** `MainController.java` → **zastąpić** tymczasową metodę `onDelete()` poniższą implementacją (import `javafx.scene.control.ButtonType`):
 
@@ -1051,9 +1089,9 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
 
      </figure>
 
-   - **Sprawdzenie etapu 3:** uruchomić `javafx:run` — dopóki żaden wiersz nie jest zaznaczony, przycisk `Usuń` jest nieaktywny. Zaznaczyć wiersz `2024 / PL82` i kliknąć `Usuń` → `OK` — wiersz znika z tabeli, a przycisk `Usuń` ponownie ulega zablokowaniu.
+   - **Sprawdzenie:** uruchomić `javafx:run` — dopóki żaden wiersz nie jest zaznaczony, przycisk `Usuń zaznaczony` jest nieaktywny. Zaznaczyć wiersz `2024 / PL82` i kliknąć `Usuń zaznaczony` → `OK` — wiersz znika z tabeli, a przycisk `Usuń zaznaczony` ponownie ulega zablokowaniu.
 
-4. **Etap 4 — filtrowanie wielokryterialne i karty `MetricCard` (`updateFilter`, `refreshSummary`):**
+4. **Filtrowanie wielokryterialne i karty `MetricCard` (`updateFilter`, `refreshSummary`)**
    - **Plik:** `MainController.java` → na końcu metody `reloadDictionaries()`: **dopisać** konfigurację listy `filterIndicatorCombo` z pozycją `null` reprezentującą `"Wszystkie wskaźniki"` oraz domyślnym wyborem `UNEMP_RATE` po kodzie (import `javafx.scene.control.ListCell`):
 
      <figure class="code-example" markdown="1">
@@ -1067,22 +1105,28 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
      filterIndicatorCombo.setButtonCell(new ListCell<>() {
          @Override protected void updateItem(Indicator item, boolean empty) {
              super.updateItem(item, empty);
-             setText(empty ? null : (item == null ? "Wszystkie wskaźniki" : item.toString()));
+             setText(empty ? null : (item == null ? "Wszystkie wskaźniki" : item.code() + " — " + item.name() + " (" + item.unit() + ")"));
          }
      });
      filterIndicatorCombo.setCellFactory(cb -> new ListCell<>() {
          @Override protected void updateItem(Indicator item, boolean empty) {
              super.updateItem(item, empty);
-             setText(empty ? null : (item == null ? "Wszystkie wskaźniki" : item.toString()));
+             setText(empty ? null : (item == null ? "Wszystkie wskaźniki" : item.code() + " — " + item.name() + " (" + item.unit() + ")"));
          }
      });
      service.findAllIndicators().stream().filter(i -> "UNEMP_RATE".equals(i.code())).findFirst()
              .ifPresent(filterIndicatorCombo::setValue);
+     var regions = service.findAllRegions();
+     filterRegionCombo.getItems().setAll(new Region("ALL", "Wszystkie województwa (" + regions.size() + ")", ""));
+     filterRegionCombo.getItems().addAll(regions);
+     filterRegionCombo.getSelectionModel().selectFirst();
      ```
 
      </figure>
 
-   - **Plik:** `MainController.java` → **dopisać** metody `updateFilter()`, `refreshSummary()` oraz pustą na razie metodę `refreshChart()` (wykorzystującą `StatisticsService` na `BigDecimal`: $\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i$, mediana $Me$, $s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2}$ oraz $d = \frac{1}{n}\sum_{i=1}^n |x_i - \bar{x}|$):
+   - **Plik:** `MainController.java` → **dopisać** metody `updateFilter()`, `refreshSummary()` oraz pustą na razie metodę `refreshChart()` (wykorzystującą `StatisticsService` na `BigDecimal` do wyznaczenia średniej arytmetycznej, mediany `Me`, odchylenia standardowego z próby oraz przeciętnego odchylenia bezwzględnego):
+
+     $$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i, \qquad s = \sqrt{\frac{1}{n - 1}\sum_{i=1}^{n} \left(x_i - \bar{x}\right)^2}, \qquad d = \frac{1}{n}\sum_{i=1}^{n} \lvert x_i - \bar{x} \rvert$$
 
      <figure class="code-example" markdown="1">
      <figcaption>Metody updateFilter(), refreshSummary() i refreshChart() dopisywane w MainController.java</figcaption>
@@ -1090,21 +1134,10 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
      ```java
      private void updateFilter() {
          Indicator selectedInd = filterIndicatorCombo.getValue();
-         String query = filterField.getText() == null ? ""
-                 : filterField.getText().strip().toLowerCase(Locale.ROOT);
-
-         filtered.setPredicate(obs -> {
-             if (selectedInd != null && !obs.indicatorCode().equals(selectedInd.code())) {
-                 return false;
-             }
-             if (query.isEmpty()) {
-                 return true;
-             }
-             Region r = regionsByCode.get(obs.regionCode());
-             String regName = r != null ? r.name().toLowerCase(Locale.ROOT) : "";
-             return obs.regionCode().toLowerCase(Locale.ROOT).contains(query)
-                     || regName.contains(query);
-         });
+         Region region = filterRegionCombo.getValue();
+         filtered.setPredicate(obs ->
+                 (selectedInd == null || selectedInd.code().equals(obs.indicatorCode()))
+                 && (region == null || "ALL".equals(region.code()) || region.code().equals(obs.regionCode())));
          refreshSummary();
          refreshChart();
      }
@@ -1112,6 +1145,7 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
      private void refreshSummary() {
          Statistics stats = statisticsService.calculate(filtered);
          Indicator selectedInd = filterIndicatorCombo.getValue();
+         dataTab.setText("Tabela obserwacji (" + filtered.size() + ")");
 
          if (stats.count() == 0) {
              countCard.setMetric("0", "Widocznych wierszy: " + filtered.size());
@@ -1121,7 +1155,10 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
              return;
          }
 
-         countCard.setMetric("N = " + stats.count(), "Widocznych wierszy: " + filtered.size());
+         long regions = filtered.stream().filter(Observation::included).map(Observation::regionCode).distinct().count();
+         String regionText = regions == 1 ? "1 województwo" : regions + (regions < 5 ? " województwa" : " województw");
+         countCard.setMetric(Long.toString(stats.count()),
+                 (selectedInd == null ? "Wszystkie wskaźniki" : selectedInd.code()) + " · " + regionText);
          if (selectedInd == null) {
              meanCard.setMetric("—", "Wybierz jeden wskaźnik");
              medianCard.setMetric("—", "Wybierz jeden wskaźnik");
@@ -1129,19 +1166,19 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
              return;
          }
 
-         boolean percent = "%".equals(selectedInd.unit());
-         String valUnit = percent ? " %" : " " + selectedInd.unit();
-         String sdUnit = percent ? " p.p." : " " + selectedInd.unit();
-
-         meanCard.setMetric(nf.format(stats.mean()) + valUnit, selectedInd.code());
-         medianCard.setMetric(nf.format(stats.median()) + valUnit,
-                 "Min: " + nf.format(stats.min()) + " · Max: " + nf.format(stats.max()));
-         String sdText = stats.sampleSd() == null ? "—" : nf.format(stats.sampleSd()) + sdUnit;
-         sdCard.setMetric(sdText, "d = " + nf.format(stats.meanAbsDeviation()) + sdUnit);
+         String unit = " " + selectedInd.unit();
+         String rangeUnit = "%".equals(selectedInd.unit()) ? " pkt proc." : unit;
+         meanCard.setMetric(nf.format(stats.mean()) + unit + " / " + nf.format(stats.median()) + unit,
+                 "BigDecimal (HALF_UP, skala 2)");
+         medianCard.setMetric(nf.format(stats.min()) + unit + " – " + nf.format(stats.max()) + unit,
+                 "Rozstęp: " + nf.format(stats.max().subtract(stats.min())) + rangeUnit);
+         String sd = stats.sampleSd() == null ? "—" : nf.format(stats.sampleSd()) + unit;
+         sdCard.setMetric("s = " + sd + " · d = " + nf.format(stats.meanAbsDeviation()) + unit,
+                 "Z próby (n-1) i przeciętne");
      }
 
      private void refreshChart() {
-         // Wypełniane w Zadaniu 2.7 (Etap 2).
+         // Wypełniane w zadaniu 2.7, punkt 2.
      }
      ```
 
@@ -1149,15 +1186,15 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
 
    - **Plik:** `MainController.java` → na końcu `initialize()` **dopisać** dwa nasłuchiwacze:
      `filterIndicatorCombo.valueProperty().addListener((o, oldV, newV) -> updateFilter());`
-     oraz `filterField.textProperty().addListener((o, oldV, newV) -> updateFilter());`.
+     oraz `filterRegionCombo.valueProperty().addListener((o, oldV, newV) -> updateFilter());`.
      Ponadto zaraz po każdym wywołaniu `masterRows.setAll(...)` w metodach `setService(...)`, `onSave()` i `onDelete()` **dopisać** wywołania `updateFilter();` (lub `refreshSummary(); refreshChart();`).
-   - **Sprawdzenie etapu 4:** uruchomić `javafx:run`, zmienić wartość startowego wiersza `2024 / PL82 / UNEMP_RATE` na `4,00` i dodać drugi wiersz `2023 / PL82 / UNEMP_RATE / 2,00` — cztery karty `MetricCard` pokazują `N = 2`, `3,00 %`, `3,00 %` oraz `1,41 p.p.` (`d = 1,00 p.p.`). Przełączyć `filterIndicatorCombo` na `"Wszystkie wskaźniki"` — karta liczby obserwacji pokazuje `N = 2`, natomiast trzy pozostałe karty pokazują `"—"` i podpis `"Wybierz jeden wskaźnik"`. Wpisać `xyz` w `filterField` — karty pokazują `0` i `"Brak danych"`.
+   - **Sprawdzenie:** zmienić wartość startowego wiersza na `4,00`. Nacisnąć `Ctrl+N` i dodać `2023 / PL82 / UNEMP_RATE / 2,00`. Karty pokazują `2`, `3,00 % / 3,00 %`, `2,00 % – 4,00 %` oraz `s = 1,41 % · d = 1,00 %`. Wybrać `Wszystkie wskaźniki` i sprawdzić podpis `Wybierz jeden wskaźnik`. Wybrać `PL21 — Małopolskie`. Zakładka pokazuje `Tabela obserwacji (0)`.
 
-5. **Etap 5 — edycja w miejscu w `TableView` (kolumny `Analiza` oraz `Wartość`):**
-   - **Plik:** `MainController.java` → w metodzie `initialize()`: **zastąpić** wcześniejsze `valueCol.setCellFactory(...)` z Etapu 1 poniższym kodem obejmującym włączenie edycji tabeli, komórkę z `CheckBox` dla kolumny `includedCol` oraz komórkę edycyjną z `TextField` dla kolumny `valueCol`:
+5. **Edycja w miejscu w `TableView` (kolumny `Weryfikacja` oraz `Wartość`)**
+   - **Plik:** `MainController.java` → w metodzie `initialize()`: **zastąpić** wcześniejsze `valueCol.setCellFactory(...)` z punktu 1 poniższym kodem obejmującym włączenie edycji tabeli, komórkę z `CheckBox` dla kolumny `includedCol` oraz komórkę edycyjną z `TextField` dla kolumny `valueCol`:
 
      <figure class="code-example" markdown="1">
-     <figcaption>Edycja kolumn Wartość i Analiza w MainController.initialize() (zastąpić wcześniejsze valueCol.setCellFactory)</figcaption>
+     <figcaption>Edycja kolumn Wartość i Weryfikacja w MainController.initialize() (zastąpić wcześniejsze valueCol.setCellFactory)</figcaption>
 
      ```java
      table.setEditable(true);
@@ -1177,15 +1214,22 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
                  refreshChart();
              });
          }
-         @Override
-         protected void updateItem(Boolean item, boolean empty) {
-             super.updateItem(item, empty);
-             if (empty || item == null) {
-                 setGraphic(null);
-             } else {
-                 checkBox.setSelected(item);
+         @Override public void startEdit() {
+             super.startEdit();
+             if (isEditing()) {
+                 checkBox.setSelected(Boolean.TRUE.equals(getItem()));
+                 setText(null);
                  setGraphic(checkBox);
              }
+         }
+         @Override public void cancelEdit() {
+             super.cancelEdit();
+             updateItem(getItem(), isEmpty());
+         }
+         @Override protected void updateItem(Boolean item, boolean empty) {
+             super.updateItem(item, empty);
+             setGraphic(null);
+             setText(empty || item == null ? null : (item ? "Tak" : "Nie"));
          }
      });
 
@@ -1240,11 +1284,11 @@ Obsługę danych w `MainController` należy wdrażać w pięciu kolejno uruchami
 
      </figure>
 
-   - **Sprawdzenie etapu 5:**
-     1. Uruchomić `javafx:run`, dodać drugi wiersz `2023 / PL82 / UNEMP_RATE / 2,00` (obok startowego `2024 / 6,10`), dwukrotnie kliknąć komórkę `6,10` w kolumnie `Wartość`, wpisać `8,00` i nacisnąć `Enter` — średnia na karcie `meanCard` zmienia się na `5,00 %`. Odznaczyć pole wyboru w kolumnie `Analiza` przy jednym z wierszy — rekord pozostaje widoczny w tabeli, lecz `countCard` zmienia się na `N = 1`, a odchylenie próby na `—`.
-     2. **Próba formatowania i edycji kwoty powyżej tysiąca (`6 980,00` vs `6980,00`):** w formularzu wybrać wskaźnik `AVG_WAGE`, wpisać rok `2024`, wartość `6980,00` i kliknąć `Zapisz`, a w filtrze `filterIndicatorCombo` wybrać `AVG_WAGE` — w tabeli kwota wyświetla się z separatorem tysięcy jako **`6 980,00`**. Dwukrotnie kliknąć komórkę `6 980,00` — w polu edycji pojawia się **`6980,00`** (bez spacji nierozdzielającej); nacisnąć `Enter` bez zmieniania tekstu (a następnie kliknąć ten wiersz i nacisnąć `Zapisz` w formularzu) — obie operacje kończą się sukcesem bez błędu parsowania.
+   - **Sprawdzenie:**
+     1. Uruchomić `javafx:run`, dodać drugi wiersz `2023 / PL82 / UNEMP_RATE / 2,00` (obok startowego `2024 / 6,10`), dwukrotnie kliknąć komórkę `6,10` w kolumnie `Wartość`, wpisać `8,00` i nacisnąć `Enter` — średnia na karcie `meanCard` zmienia się na `5,00 %`. Dwukrotnie kliknąć `Tak` w kolumnie `Weryfikacja` i odznaczyć pole przy jednym z wierszy — rekord pozostaje widoczny w tabeli, lecz `countCard` zmienia się na `1`, a odchylenie próby na `—`.
+     2. **Próba formatowania i edycji kwoty powyżej tysiąca (`6 980,00` vs `6980,00`):** nacisnąć `Ctrl+N`, w formularzu wybrać wskaźnik `AVG_WAGE`, wpisać rok `2024`, wartość `6980,00` i kliknąć `Dodaj rekord`, a w filtrze `filterIndicatorCombo` wybrać `AVG_WAGE` — w tabeli kwota wyświetla się z separatorem tysięcy jako **`6 980,00`**. Dwukrotnie kliknąć komórkę `6 980,00` — w polu edycji pojawia się **`6980,00`** (bez spacji nierozdzielającej); nacisnąć `Enter` bez zmieniania tekstu (a następnie kliknąć ten wiersz i nacisnąć `Zapisz zmiany` w formularzu) — obie operacje kończą się sukcesem bez błędu parsowania.
 
-**Wynik:** filtrowanie po wskaźniku `UNEMP_RATE` dla pełnego pakietu 75 obserwacji (importowanego w Zadaniu 2.7) pokazuje 25 wierszy w tabeli i wartości `N = 25`, `4,73 %`, `4,30 %`, `1,66 p.p.` (`d = 1,23 p.p.`) na kartach `MetricCard`; przełączenie na `AVG_WAGE` zmienia karty na `N = 25`, `6 562,80 PLN`, `6 490,00 PLN`, `1 298,97 PLN` (`d = 1 046,91 PLN`).
+**Wynik po imporcie z zadania 2.7:** dla `UNEMP_RATE` i `ALL` zakładka pokazuje 25 wierszy. Druga karta łączy średnią i medianę, trzecia przedstawia minimum, maksimum i rozstęp, a czwarta oba odchylenia.
 
 ## Zadanie 2.6. Drugie okno `Stage` ładowane z `/fxml/region-details.fxml`
 
@@ -1268,31 +1312,15 @@ sequenceDiagram
     MC->>ST: showAndWait()
 ```
 
-- **Przekazywanie parametrów i brak kolizji z edycją w miejscu:** Po `loader.load()` pobiera się drugi kontroler metodą `loader.getController()` i przekazuje mu wybrany `Region` przed wywołaniem `showAndWait()`. Okno szczegółów otwierane jest z przycisku `Szczegóły regionu…`, skrótu `Shortcut+I` oraz `ContextMenu` — nie podpina się pod nie dwukliku na tabeli, aby dwukrotne kliknięcie komórki `Wartość` bezkolizyjnie uruchamiało jej edycję w miejscu z Zadania 2.5.
+- **Przekazywanie parametrów i brak kolizji z edycją w miejscu:** Po `loader.load()` pobiera się drugi kontroler metodą `loader.getController()` i przekazuje mu wybrany `Region` przed wywołaniem `showAndWait()`. Okno szczegółów otwierane jest z przycisku `Szczegóły regionu…`, skrótu `Shortcut+D` oraz `ContextMenu` — nie podpina się pod nie dwukliku na tabeli, aby dwukrotne kliknięcie komórki `Wartość` bezkolizyjnie uruchamiało jej edycję w miejscu z Zadania 2.5.
 - **Modalność, arkusze CSS i klawisz `Escape`:** Ustawienie `initOwner(...)` oraz `Modality.WINDOW_MODAL` blokuje okno główne do czasu zamknięcia dialogu, skopiowanie `getStylesheets()` przenosi aktywny motyw, a atrybut `cancelButton="true"` na przycisku `Zamknij` automatycznie podpina klawisz `Escape`.
 
 </details>
 
 Drugie okno należy zbudować w trzech małych uruchomieniach.
 
-1. **Etap 1 — otwarcie i zamknięcie szkieletu drugiego okna (`region-details.fxml`, `RegionDetailsController`):**
-   - **Plik:** `src/main/java/pl/uczelnia/ekopanel/model/RegionIndicatorSummary.java` — utworzyć rekord reprezentujący wiersz tabeli podsumowującej wskaźnik w województwie:
-
-     <figure class="code-example" markdown="1">
-     <figcaption>src/main/java/pl/uczelnia/ekopanel/model/RegionIndicatorSummary.java (nowy plik)</figcaption>
-
-     ```java
-     package pl.uczelnia.ekopanel.model;
-
-     import java.math.BigDecimal;
-
-     public record RegionIndicatorSummary(
-             String regionCode, String regionName,
-             String indicatorCode, String indicatorName, String unit,
-             long count, BigDecimal mean, BigDecimal min, BigDecimal max) {}
-     ```
-
-     </figure>
+1. **Otwarcie i zamknięcie szkieletu drugiego okna (`region-details.fxml`, `RegionDetailsController`)**
+   - Jeden wiersz tabeli szczegółów odpowiada jednemu rokowi. W kontrolerze użyć jako typu wiersza `Integer`. Wartości trzech wskaźników dla danego roku zostaną odczytane w punkcie 3.
 
    - **Plik:** `src/main/resources/fxml/region-details.fxml` — utworzyć plik widoku drugiego okna z nagłówkiem, 3 kartami `<MetricCard>`, tabelą i przyciskiem `Zamknij`:
 
@@ -1312,27 +1340,25 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
          <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
 
          <Label fx:id="headerLabel" text="Szczegóły regionu" styleClass="page-title"/>
-
-         <TilePane hgap="10" vgap="10" prefColumns="3" tileAlignment="TOP_LEFT">
-             <MetricCard fx:id="unempCard" title="Bezrobocie (2024)"/>
-             <MetricCard fx:id="wageCard" title="Wynagrodzenie (2024)"/>
-             <MetricCard fx:id="invCard" title="Inwestycje (2024)"/>
+         <Label fx:id="periodLabel" text="Modalne okno szczegółów" styleClass="metric-title"/>
+         <TilePane fx:id="detailsCards" hgap="10" vgap="8" prefColumns="3">
+             <MetricCard fx:id="unempCard" title="ŚREDNIE BEZROBOCIE (UNEMP_RATE)"/>
+             <MetricCard fx:id="wageCard" title="ŚREDNIE WYNAGRODZENIE (AVG_WAGE)"/>
+             <MetricCard fx:id="invCard" title="ŚREDNIE INWESTYCJE (INV_PER_CAPITA)"/>
          </TilePane>
 
          <TableView fx:id="summaryTable" VBox.vgrow="ALWAYS">
              <columns>
-                 <TableColumn fx:id="codeCol" text="Kod" prefWidth="120"/>
-                 <TableColumn fx:id="nameCol" text="Wskaźnik GUS" prefWidth="210"/>
-                 <TableColumn fx:id="unitCol" text="Jedn." prefWidth="60"/>
-                 <TableColumn fx:id="countCol" text="Lata" prefWidth="60"/>
-                 <TableColumn fx:id="meanCol" text="Średnia" prefWidth="95"/>
-                 <TableColumn fx:id="minCol" text="Min" prefWidth="95"/>
-                 <TableColumn fx:id="maxCol" text="Max" prefWidth="95"/>
+                 <TableColumn fx:id="yearCol" text="Rok" prefWidth="80" styleClass="number-col"/>
+                 <TableColumn fx:id="unempCol" text="Stopa bezrobocia (%)" prefWidth="190" styleClass="number-col"/>
+                 <TableColumn fx:id="wageCol" text="Przeciętne wynagrodzenie (PLN)" prefWidth="245" styleClass="number-col"/>
+                 <TableColumn fx:id="invCol" text="Inwestycje na 1 mieszk. (PLN)" prefWidth="245" styleClass="number-col"/>
+                 <TableColumn fx:id="sourceCol" text="Źródło" prefWidth="120"/>
              </columns>
          </TableView>
 
          <HBox alignment="CENTER_RIGHT">
-             <Button fx:id="closeButton" text="Zamknij" cancelButton="true" onAction="#onClose"/>
+             <Button fx:id="closeButton" text="Zamknij (Esc)" styleClass="btn-primary" cancelButton="true" onAction="#onClose"/>
          </HBox>
      </VBox>
      ```
@@ -1342,7 +1368,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
    - **Plik:** `src/main/java/pl/uczelnia/ekopanel/fx/RegionDetailsController.java` — utworzyć początkowy kontroler z polami `@FXML` oraz zamykaniem okna w `onClose()`:
 
      <figure class="code-example" markdown="1">
-     <figcaption>src/main/java/pl/uczelnia/ekopanel/fx/RegionDetailsController.java (etap 1)</figcaption>
+     <figcaption>src/main/java/pl/uczelnia/ekopanel/fx/RegionDetailsController.java (punkt 1)</figcaption>
 
      ```java
      package pl.uczelnia.ekopanel.fx;
@@ -1351,21 +1377,18 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
      import javafx.fxml.FXML;
      import javafx.scene.control.*;
      import javafx.stage.Stage;
-     import pl.uczelnia.ekopanel.model.RegionIndicatorSummary;
+     import javafx.scene.layout.TilePane;
 
      public class RegionDetailsController {
          @FXML private Label headerLabel;
          @FXML private MetricCard unempCard;
          @FXML private MetricCard wageCard;
          @FXML private MetricCard invCard;
-         @FXML private TableView<RegionIndicatorSummary> summaryTable;
-         @FXML private TableColumn<RegionIndicatorSummary, String> codeCol;
-         @FXML private TableColumn<RegionIndicatorSummary, String> nameCol;
-         @FXML private TableColumn<RegionIndicatorSummary, String> unitCol;
-         @FXML private TableColumn<RegionIndicatorSummary, Long> countCol;
-         @FXML private TableColumn<RegionIndicatorSummary, BigDecimal> meanCol;
-         @FXML private TableColumn<RegionIndicatorSummary, BigDecimal> minCol;
-         @FXML private TableColumn<RegionIndicatorSummary, BigDecimal> maxCol;
+         @FXML private Label periodLabel;
+         @FXML private TilePane detailsCards;
+         @FXML private TableView<Integer> summaryTable;
+         @FXML private TableColumn<Integer, Integer> yearCol;
+         @FXML private TableColumn<Integer, String> unempCol, wageCol, invCol, sourceCol;
          @FXML private Button closeButton;
 
          @FXML
@@ -1380,7 +1403,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
    - **Plik:** `MainController.java` → **zastąpić** tymczasową metodę `onShowRegionDetails()` otwieraniem nowego modalnego okna `Stage` (importy `java.io.IOException`, `javafx.fxml.FXMLLoader`, `javafx.scene.Parent`, `javafx.scene.Scene`, `javafx.stage.Modality`, `javafx.stage.Stage`):
 
      <figure class="code-example" markdown="1">
-     <figcaption>Metoda onShowRegionDetails() zastępowana w MainController.java (etap 1)</figcaption>
+     <figcaption>Metoda onShowRegionDetails() zastępowana w MainController.java (punkt 1)</figcaption>
 
      ```java
      @FXML
@@ -1393,7 +1416,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
              dialog.setTitle("Szczegóły regionu");
              dialog.initOwner(root.getScene().getWindow());
              dialog.initModality(Modality.WINDOW_MODAL);
-             Scene dialogScene = new Scene(dialogRoot, 760, 440);
+             Scene dialogScene = new Scene(dialogRoot, 940, 470);
              dialogScene.getStylesheets().setAll(root.getScene().getStylesheets());
              dialog.setScene(dialogScene);
              dialog.showAndWait();
@@ -1405,12 +1428,12 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
 
      </figure>
 
-   - **Sprawdzenie etapu 1:** uruchomić `javafx:run` i kliknąć `Szczegóły regionu…` (lub `Ctrl+I`) — otwiera się drugie okno blokujące kliknięcia w oknie głównym, a przycisk `Zamknij` lub klawisz `Escape` je zamyka.
+   - **Sprawdzenie:** uruchomić `javafx:run` i kliknąć `Szczegóły regionu…` (lub `Ctrl+D`) — otwiera się drugie okno blokujące kliknięcia w oknie głównym, a przycisk `Zamknij` lub klawisz `Escape` je zamyka.
 
-2. **Etap 2 — przekazanie wybranego obiektu `Region` (`PL82 — Podkarpackie`):**
+2. **Przekazanie wybranego obiektu `Region` (`PL82 — Podkarpackie`)**
    - **Plik:** `RegionDetailsController.java` → **dopisać** metodę `public void setRegionData(Region region, List<Indicator> indicators, List<Observation> regionObservations)` ustawiającą na tym etapie nagłówek:
-     `headerLabel.setText(region.code() + " — " + region.name() + " (Makroregion: " + region.macroregion() + ")");` (importy `java.util.List` oraz `Indicator`, `Observation`, `Region`, `Statistics` z `pl.uczelnia.ekopanel.model`).
-   - **Plik:** `MainController.java` → w `onShowRegionDetails()` zaraz po `Parent dialogRoot = loader.load();` **dopisać** pobranie zaznaczonego regionu (z wiersza tabeli, a przy braku zaznaczenia z `regionCombo`) i przekazanie go do drugiego kontrolera:
+     `headerLabel.setText("Przekrój makroekonomiczny województwa: " + region.name() + " (kod NUTS: " + region.code() + ")");` (zaimportować `java.util.List` oraz `Indicator`, `Observation`, `Region`, `Statistics` z `pl.uczelnia.ekopanel.model`).
+   - **Plik:** `MainController.java` → w `onShowRegionDetails()` zaraz po `Parent dialogRoot = loader.load();` **dopisać** pobranie zaznaczonego regionu (z wiersza tabeli, a przy braku zaznaczenia z filtra województw, a przy `ALL` z formularza) i przekazanie go do drugiego kontrolera:
 
      <figure class="code-example" markdown="1">
      <figcaption>Przekazanie regionu w MainController.onShowRegionDetails() (dopisać po loader.load())</figcaption>
@@ -1419,7 +1442,8 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
      Observation selectedRow = table.getSelectionModel().getSelectedItem();
      Region region = selectedRow != null
              ? regionsByCode.get(selectedRow.regionCode())
-             : regionCombo.getValue();
+             : (filterRegionCombo.getValue() != null && !"ALL".equals(filterRegionCombo.getValue().code())
+                     ? filterRegionCombo.getValue() : regionCombo.getValue());
      if (region == null) {
          showError("Brak wybranego województwa.");
          return;
@@ -1433,11 +1457,11 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
 
      </figure>
 
-     Ustawić również tytuł okna `dialog.setTitle("Szczegóły regionu: " + region.name());`.
-   - **Sprawdzenie etapu 2:** uruchomić `javafx:run` i bez zaznaczania wiersza kliknąć `Szczegóły regionu…` — w nagłówku drugiego okna wyświetla się `PL82 — Podkarpackie (Makroregion: Wschodni)`.
+     Zastąpić tytuł przez `dialog.setTitle("Szczegóły regionu: " + region.name() + " (" + region.code() + ") — GUS BDL");`.
+   - **Sprawdzenie:** przy filtrze `ALL` i formularzu `PL82` przycisk szczegółów otwiera okno z nagłówkiem `Przekrój makroekonomiczny województwa: Podkarpackie (kod NUTS: PL82)`.
 
-3. **Etap 3 — wypełnienie 3 kart `MetricCard` (rok 2024) i tabeli przekrojowej 3 wskaźników:**
-   - **Plik:** `RegionDetailsController.java` → **dopisać** pola pomocnicze oraz metodę `initialize()` z konfiguracją kolumn `summaryTable`, a roboczą metodę `setRegionData(...)` z Etapu 2 **zastąpić** pełną wersją wraz z `updateCard2024(...)` (importy `java.text.NumberFormat`, `java.util.ArrayList`, `java.util.Locale`, `javafx.beans.property.*`, `javafx.collections.FXCollections`, `pl.uczelnia.ekopanel.service.StatisticsService`):
+3. **Średnie z całego okresu i tabela roczna**
+   - W `RegionDetailsController.java` dodać poniższe pola i metody. Zastąpić dotychczasowe `setRegionData(...)`. Zaimportować `java.util.*`, `java.text.NumberFormat`, `javafx.beans.property.*` i `pl.uczelnia.ekopanel.service.StatisticsService`.
 
      <figure class="code-example" markdown="1">
      <figcaption>Metoda initialize() i pełne setRegionData(...) w RegionDetailsController.java</figcaption>
@@ -1453,64 +1477,70 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
          return f;
      }
 
+     private final Map<Integer, Map<String, BigDecimal>> byYear = new TreeMap<>();
+
      @FXML
      private void initialize() {
-         codeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().indicatorCode()));
-         nameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().indicatorName()));
-         unitCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().unit()));
-         countCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().count()));
-         meanCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().mean()));
-         minCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().min()));
-         maxCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().max()));
+         yearCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+         setupColumn(unempCol, "UNEMP_RATE", "%");
+         setupColumn(wageCol, "AVG_WAGE", "PLN");
+         setupColumn(invCol, "INV_PER_CAPITA", "PLN");
+         sourceCol.setCellValueFactory(c -> new SimpleStringProperty("GUS BDL"));
+         detailsCards.widthProperty().addListener((o, oldW, w) -> {
+             int columns = w.doubleValue() >= 750 ? 3 : (w.doubleValue() >= 500 ? 2 : 1);
+             detailsCards.setPrefTileWidth(Math.floor((w.doubleValue() - 10 * (columns - 1)) / columns));
+         });
+     }
 
-         for (TableColumn<RegionIndicatorSummary, BigDecimal> col : List.of(meanCol, minCol, maxCol)) {
-             col.setCellFactory(tc -> new TableCell<>() {
-                 @Override protected void updateItem(BigDecimal item, boolean empty) {
-                     super.updateItem(item, empty);
-                     setText(empty || item == null ? "—" : nf.format(item));
-                 }
-             });
-         }
+     private void setupColumn(TableColumn<Integer, String> column, String code, String unit) {
+         column.setSortable(false);
+         column.setCellValueFactory(c -> {
+             BigDecimal value = byYear.get(c.getValue()).get(code);
+             return new SimpleStringProperty(value == null ? "—" : nf.format(value) + " " + unit);
+         });
      }
 
      public void setRegionData(Region region, List<Indicator> indicators, List<Observation> regionObservations) {
-         headerLabel.setText(region.code() + " — " + region.name() + " (Makroregion: " + region.macroregion() + ")");
-         updateCard2024(unempCard, "UNEMP_RATE", "%", regionObservations);
-         updateCard2024(wageCard, "AVG_WAGE", "PLN", regionObservations);
-         updateCard2024(invCard, "INV_PER_CAPITA", "PLN", regionObservations);
-
-         List<RegionIndicatorSummary> rows = new ArrayList<>();
-         for (Indicator ind : indicators) {
-             List<Observation> indObs = regionObservations.stream()
-                     .filter(o -> ind.code().equals(o.indicatorCode()))
-                     .toList();
-             Statistics st = statisticsService.calculate(indObs);
-             rows.add(new RegionIndicatorSummary(region.code(), region.name(),
-                     ind.code(), ind.name(), ind.unit(),
-                     st.count(), st.mean(), st.min(), st.max()));
+         headerLabel.setText("Przekrój makroekonomiczny województwa: " + region.name()
+                 + " (kod NUTS: " + region.code() + ")");
+         byYear.clear();
+         for (Observation row : regionObservations) {
+             if (row.included()) {
+                 byYear.computeIfAbsent(row.year(), year -> new HashMap<>()).put(row.indicatorCode(), row.value());
+             }
          }
-         summaryTable.setItems(FXCollections.observableArrayList(rows));
-     }
-
-     private void updateCard2024(MetricCard card, String code, String unit, List<Observation> obsList) {
-         obsList.stream()
-                 .filter(o -> code.equals(o.indicatorCode()) && o.year() == 2024 && o.included() && o.value() != null)
-                 .findFirst()
-                 .ifPresentOrElse(
-                         o -> card.setMetric(nf.format(o.value()) + " " + unit, code + " · rok 2024"),
-                         () -> card.setMetric("—", "Brak danych z 2024 r."));
+         summaryTable.getItems().setAll(byYear.keySet());
+         var years = summaryTable.getItems();
+         periodLabel.setText(years.isEmpty() ? "Brak zatwierdzonych obserwacji"
+                 : "Modalne okno szczegółów · wartości zagregowane za lata " + years.getFirst()
+                 + "–" + years.getLast() + " w arytmetyce BigDecimal");
+         for (Indicator indicator : indicators) {
+             MetricCard card = switch (indicator.code()) {
+                 case "UNEMP_RATE" -> unempCard;
+                 case "AVG_WAGE" -> wageCard;
+                 case "INV_PER_CAPITA" -> invCard;
+                 default -> null;
+             };
+             if (card == null) continue;
+             var rows = regionObservations.stream().filter(o -> indicator.code().equals(o.indicatorCode())).toList();
+             Statistics stats = statisticsService.calculate(rows);
+             String unit = " " + indicator.unit();
+             if (stats.count() == 0) card.setMetric("—", "Brak danych");
+             else card.setMetric(nf.format(stats.mean()) + unit, "Mediana: " + nf.format(stats.median()) + unit
+                     + " · s = " + (stats.sampleSd() == null ? "—" : nf.format(stats.sampleSd()) + unit));
+         }
      }
      ```
 
      </figure>
 
-   - **Sprawdzenie etapu 3:** uruchomić `javafx:run` i kliknąć `Szczegóły regionu…` — dla startowego rekordu `2024 / PL82 / UNEMP_RATE / 6,10` pierwsza karta pokazuje `6,10 %`, dwie pozostałe pokazują `"—"`, a tabela prezentuje 3 wiersze wskaźników GUS (dla `UNEMP_RATE`: `1` rok i średnią `6,10`). Po zaimportowaniu pełnego pakietu CSV w Zadaniu 2.7 dla `PL82` karta bezrobocia za 2024 r. pokaże **`6,10 %`**, płacy **`6 980,00 PLN`**, inwestycji **`7 650,00 PLN`**, a tabela w wierszu `UNEMP_RATE` pokaże **`5` lat** i średnią **`7,54`**.
+   - **Sprawdzenie:** dla startowego rekordu `PL82` jest jeden wiersz `2024 | 6,10 % | — | — | GUS BDL`. Po imporcie z zadania 2.7 tabela ma pięć lat od `2020` do `2024`. Trzy karty pokazują średnie `7,54 %`, `5 616,00 PLN` i `6 460,00 PLN`. W wierszu `2024` odczytać `6,10 %`, `6 980,00 PLN` i `7 650,00 PLN`.
 
 **Wynik:** aplikacja wykorzystuje dwa niezależne widoki FXML i dwa kontrolery oraz reużywa komponent `MetricCard` w obu oknach.
 
 <figure class="image-example" markdown="1">
   <img src="assets/ekopanel-fx-dialog.png" alt="Drugie okno Stage ładowane z osobnego pliku region-details.fxml prezentujące przekrój województwa PL82">
-  <figcaption>Okno szczegółów województwa PL82 wczytywane z osobnego pliku FXML.</figcaption>
+  <figcaption>PL82 po imporcie pełnego pakietu. Karty podsumowują pięć lat. Tabela pokazuje wartości roczne z CSV. Dla 2021 r. w pliku ćwiczeniowym są to 4 920,00 PLN i 5 800,00 PLN, a dla 2023 r. 6 180,00 PLN i 7 100,00 PLN.</figcaption>
 </figure>
 
 ## Zadanie 2.7. Asynchroniczny import w `Task`, wykres wieloseryjny `LineChart` i kalkulator
@@ -1523,7 +1553,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
 
 </details>
 
-1. **Etap 1 — asynchroniczny import pakietu CSV w `MainController.onImport()`:**
+1. **Asynchroniczny import pakietu CSV w `MainController.onImport()`**
    - **Plik:** `MainController.java` → **zastąpić** tymczasową metodę `onImport()` poniższym kodem z `FileChooser` i zadaniem `Task` (importy `java.io.File`, `java.nio.file.Files`, `java.nio.file.Path`, `javafx.concurrent.Task`, `javafx.stage.FileChooser`, `pl.uczelnia.ekopanel.io.GusCsvPackageReader`):
 
      <figure class="code-example" markdown="1">
@@ -1552,12 +1582,8 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
              protected LoadedBatch call() throws Exception {
                  GusCsvPackageReader reader = new GusCsvPackageReader();
                  Path parent = obsPath.getParent();
-                 List<Region> regs = (parent != null && Files.exists(parent.resolve("regions.csv")))
-                         ? reader.readRegions(parent.resolve("regions.csv"))
-                         : service.findAllRegions();
-                 List<Indicator> inds = (parent != null && Files.exists(parent.resolve("indicators.csv")))
-                         ? reader.readIndicators(parent.resolve("indicators.csv"))
-                         : service.findAllIndicators();
+                 List<Region> regs = reader.readRegions(parent.resolve("regions.csv"));
+                 List<Indicator> inds = reader.readIndicators(parent.resolve("indicators.csv"));
 
                  Map<String, Region> regMap = new HashMap<>();
                  regs.forEach(r -> regMap.put(r.code(), r));
@@ -1583,8 +1609,10 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
              masterRows.setAll(service.findAllObservations());
              updateFilter();
              onNew();
-             statusLabel.setText("Wczytano " + batch.observations().size() + " obserwacji ("
-                     + batch.regions().size() + " regionów, " + batch.indicators().size() + " wskaźniki).");
+             yearField.setText("2024");
+             valueField.setText("6,10");
+             statusLabel.setText("Wczytano " + batch.observations().size()
+                     + " obserwacji z 3 plików CSV (regions.csv, indicators.csv, " + obsPath.getFileName() + ")");
          });
          task.setOnFailed(e -> {
              loadingOverlay.setVisible(false);
@@ -1601,12 +1629,12 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
 
      </figure>
 
-   - **Trzy sprawdzenia etapu 1:**
-     1. **Anulowanie wyboru:** kliknąć `Import CSV`, a w oknie wyboru pliku kliknąć `Anuluj` — dotychczasowy rekord w tabeli i tekst paska statusu pozostają bez zmian.
-     2. **Poprawny import (`data/observations.csv`) i wyczyszczenie trybu edycji:** najpierw zaznaczyć w tabeli wiersz startowy (aby ustawić `editedId`), a następnie zaimportować `data/observations.csv` — pasek statusu wyświetla `Wczytano 75 obserwacji (5 regionów, 3 wskaźniki).`, zaznaczenie wiersza znika, a formularz wraca do trybu nowej obserwacji (`2025 / 5,80`; kliknięcie `Zapisz` dodaje 76. rekord dla roku `2025`, zamiast nadpisywać pierwszy wiersz z roku `2020`, po czym rekord `2025` można usunąć). Przy domyślnym filtrze `UNEMP_RATE` w tabeli widocznych jest **25 wierszy**, a karty `MetricCard` pokazują `N = 25`, `4,73 %`, `4,30 %`, `1,66 p.p.` (`d = 1,23 p.p.`). Przełączyć filtr na `AVG_WAGE` — karty zmieniają się na `N = 25`, `6 562,80 PLN`, `6 490,00 PLN`, `1 298,97 PLN` (`d = 1 046,91 PLN`). Otworzyć `Szczegóły regionu…` dla `PL82` i potwierdzić wartości z Zadania 2.6 (`6,10 %` za 2024 r. oraz `5` lat i średnią `7,54` w tabeli).
+   - **Sprawdzenie importu:**
+     1. **Anulowanie wyboru:** wybrać `Plik → Importuj pakiet GUS CSV…`, a w oknie wyboru pliku kliknąć `Anuluj` — dotychczasowy rekord w tabeli i tekst paska statusu pozostają bez zmian.
+     2. Zaznaczyć startowy wiersz i zaimportować `data/observations.csv`. Status potwierdza wczytanie 75 obserwacji z trzech plików. Filtry pokazują `UNEMP_RATE` i `ALL — Wszystkie województwa (5)`, tabela ma 25 wierszy, formularz pokazuje `2024 / 6,10` i przycisk `Dodaj rekord`. Nacisnąć `Ctrl+N`, dodać proponowany rekord `2025 / 5,80`, sprawdzić 26 wierszy i usunąć nowy rekord. W filtrze wskaźnika wybrać `AVG_WAGE` i odczytać z drugiej karty `6 562,80 PLN / 6 490,00 PLN`. Przywrócić `UNEMP_RATE`.
      3. **Błędny import (`observations-bledne.csv`, `observations-duplikat.csv`, `observations-brak-klucza.csv`):** każdy z trzech plików wyświetla okno błędu wskazujące **wiersz 77**, a po jego zamknięciu w pamięci pozostaje wszystkie **75 wczytanych obserwacji** (tj. **25 widocznych wierszy** w tabeli przy wybranym pojedynczym wskaźniku lub **75 wierszy** po wybraniu `"Wszystkie wskaźniki"`).
 
-2. **Etap 2 — wykres wieloseryjny `LineChart` (od jednej serii `PL82` do pięciu województw):**
+2. **Wykres wieloseryjny `LineChart` (od jednej serii `PL82` do pięciu województw)**
    - **Plik:** `src/main/resources/fxml/main-view.fxml` → na początku pliku **dopisać** `<?import javafx.scene.chart.*?>`, a wewnątrz zakładki `Wykres` w `<VBox fx:id="chartBox" ...>` (pod znacznikiem `<padding>`) **dopisać** wybór wskaźnika i wykres liniowy:
 
      <figure class="code-example" markdown="1">
@@ -1629,7 +1657,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
 
      </figure>
 
-   - **Plik:** `MainController.java` → **dopisać** pola wykresu, w `reloadDictionaries()` wypełnić `chartIndicatorCombo` (z wyborem `"UNEMP_RATE"` po kodzie), na końcu `initialize()` podpiąć `chartIndicatorCombo.valueProperty().addListener((o, oldV, newV) -> refreshChart())`, a następnie **zastąpić** pustą metodę `refreshChart()` oraz tymczasową metodę `onShowOnChart()` poniższym kodem (wskaźnik na wykresie określa `chartIndicatorCombo`, natomiast widoczne województwa uwzględniają filtr tekstowy regionu z `filterField` oraz flagę `included() == true`; import `javafx.scene.chart.*`):
+   - **Plik:** `MainController.java` → **dopisać** pola wykresu, w `reloadDictionaries()` wypełnić `chartIndicatorCombo` (z wyborem `"UNEMP_RATE"` po kodzie), na końcu `initialize()` podpiąć `chartIndicatorCombo.valueProperty().addListener((o, oldV, newV) -> refreshChart())`, a następnie **zastąpić** pustą metodę `refreshChart()` oraz tymczasową metodę `onShowOnChart()` poniższym kodem (wskaźnik na wykresie określa `chartIndicatorCombo`, natomiast widoczne województwa uwzględniają wybór z listy `filterRegionCombo` oraz flagę `included() == true`; import `javafx.scene.chart.*`):
 
      <figure class="code-example" markdown="1">
      <figcaption>Pola wykresu oraz metody refreshChart() i onShowOnChart() w MainController.java</figcaption>
@@ -1640,11 +1668,6 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
      @FXML private NumberAxis yearAxis;
      @FXML private NumberAxis valueAxis;
 
-     // Dopisać na końcu reloadDictionaries():
-     // chartIndicatorCombo.getItems().setAll(service.findAllIndicators());
-     // service.findAllIndicators().stream().filter(i -> "UNEMP_RATE".equals(i.code())).findFirst()
-     //         .ifPresentOrElse(chartIndicatorCombo::setValue, () -> chartIndicatorCombo.getSelectionModel().selectFirst());
-
      private void refreshChart() {
          if (rateChart == null || chartIndicatorCombo == null) return;
          Indicator ind = chartIndicatorCombo.getValue();
@@ -1653,8 +1676,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
              return;
          }
          valueAxis.setLabel("Wartość [" + ind.unit() + "]");
-         String query = filterField.getText() == null ? ""
-                 : filterField.getText().strip().toLowerCase(Locale.ROOT);
+         Region chosen = filterRegionCombo.getValue();
 
          Map<String, List<Observation>> byRegion = new TreeMap<>();
          int minYear = Integer.MAX_VALUE;
@@ -1664,12 +1686,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
              if (!obs.included() || obs.value() == null || !ind.code().equals(obs.indicatorCode())) {
                  continue;
              }
-             Region r = regionsByCode.get(obs.regionCode());
-             String regName = r != null ? r.name().toLowerCase(Locale.ROOT) : "";
-             if (!query.isEmpty() && !obs.regionCode().toLowerCase(Locale.ROOT).contains(query)
-                     && !regName.contains(query)) {
-                 continue;
-             }
+             if (chosen != null && !"ALL".equals(chosen.code()) && !chosen.code().equals(obs.regionCode())) continue;
              byRegion.computeIfAbsent(obs.regionCode(), k -> new ArrayList<>()).add(obs);
              minYear = Math.min(minYear, obs.year());
              maxYear = Math.max(maxYear, obs.year());
@@ -1699,7 +1716,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
          if (selected != null) {
              Indicator ind = indicatorsByCode.get(selected.indicatorCode());
              if (ind != null) chartIndicatorCombo.setValue(ind);
-             filterField.setText(selected.regionCode());
+             filterRegionCombo.setValue(regionsByCode.get(selected.regionCode()));
          }
          tabs.getSelectionModel().select(1);
      }
@@ -1707,13 +1724,25 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
 
      </figure>
 
-   - **Sprawdzenie etapu 2:** uruchomić `javafx:run` i zaimportować `data/observations.csv`:
-     1. Wpisać `PL82` w `filterField` i przejść na zakładkę `Wykres` — wyświetlana jest **jedna seria** `PL82 — Podkarpackie` z 5 punktami za lata `2020–2024`.
-     2. Wyczyścić `filterField` w zakładce `Dane` i wrócić na `Wykres` — wyświetlanych jest **pięć serii wojewódzkich**.
-     3. W zakładce `Dane` kliknąć `Nowa` i `Zapisz` dla `2025 / PL82 / UNEMP_RATE / 5,80`, po czym sprawdzić zakładkę `Wykres` — oś X rozszerza górną granicę do roku **`2025`** i dorysowuje nowy punkt.
+   - W `MainController.java` na końcu `reloadDictionaries()` wypełnić listę wykresu i wybrać ten sam wskaźnik początkowy co na pasku filtrów.
 
-3. **Etap 3 — zakładka `Kalkulator` z klasą `ChangeCalculator`:**
-   - **Plik:** `src/main/resources/fxml/main-view.fxml` → wewnątrz zakładki `Kalkulator` w `<VBox fx:id="calculatorBox" ...>` (pod `<padding>`): **dopisać** pola wejściowe, przycisk oraz etykietę wyniku:
+     <figure class="code-example" markdown="1">
+     <figcaption>MainController.java — ostatnie dwie instrukcje w reloadDictionaries()</figcaption>
+
+     ```java
+     chartIndicatorCombo.getItems().setAll(service.findAllIndicators());
+     chartIndicatorCombo.setValue(filterIndicatorCombo.getValue());
+     ```
+
+     </figure>
+
+   - **Sprawdzenie:** uruchomić `javafx:run` i zaimportować `data/observations.csv`:
+     1. Wybrać `PL82 — Podkarpackie` na liście województw i przejść na zakładkę `Wykres` — wyświetlana jest **jedna seria** `PL82 — Podkarpackie` z 5 punktami za lata `2020–2024`.
+     2. Wybrać `ALL — Wszystkie województwa (5)` i wrócić na `Wykres` — wyświetlanych jest **pięć serii wojewódzkich**.
+     3. W zakładce tabeli nacisnąć `Ctrl+N` i kliknąć `Dodaj rekord` dla `2025 / PL82 / UNEMP_RATE / 5,80`, po czym sprawdzić zakładkę `Wykres` — oś X rozszerza górną granicę do roku **`2025`** i dorysowuje nowy punkt.
+
+3. **Zakładka `Kalkulator` z klasą `ChangeCalculator`**
+   - **Plik:** `src/main/resources/fxml/main-view.fxml` → wewnątrz `<Tab fx:id="calculatorTab">` w sekcji `<fx:define>` w `<VBox fx:id="calculatorBox" ...>` (pod `<padding>`): **dopisać** pola wejściowe, przycisk oraz etykietę wyniku:
 
      <figure class="code-example" markdown="1">
      <figcaption>Zawartość dopisywana wewnątrz VBox fx:id="calculatorBox" w main-view.fxml</figcaption>
@@ -1769,7 +1798,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
 
      </figure>
 
-   - **Sprawdzenie etapu 3:** w zakładce `Kalkulator` kliknąć `Oblicz dynamikę` dla `4520,00` i `6980,00` — pojawia się wynik `Przyrost: +2460,00; tempo zmian: +54,42 %; indeks dynamiki: 154,42 %`. Wpisać wartość początkową `0,00` i końcową `100,00`, po czym kliknąć `Oblicz dynamikę` — wyświetla się okno błędu z dokładnym komunikatem **`Nie można obliczyć zmiany względnej dla zera.`**.
+   - **Sprawdzenie:** wybrać `Widok → Kalkulator dynamiki` i kliknąć `Oblicz dynamikę` dla `4520,00` i `6980,00` — pojawia się wynik `Przyrost: +2 460,00; tempo zmian: +54,42 %; indeks dynamiki: 154,42 %`. Wpisać wartość początkową `0,00` i końcową `100,00`, po czym kliknąć `Oblicz dynamikę` — wyświetla się okno błędu z dokładnym komunikatem **`Nie można obliczyć zmiany względnej dla zera.`**.
 
 **Wynik:** import 75 rekordów oraz 3 plików z błędami w wierszu 77 działa bez blokowania wątku JavaFX, a wykres porównuje województwa dla wybranego wskaźnika GUS w pełnym zakresie lat z formularza.
 
@@ -1785,7 +1814,7 @@ Drugie okno należy zbudować w trzech małych uruchomieniach.
 
 Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech sprawdzalnych etapach.
 
-1. **Etap 1 — adaptacyjny układ `SplitPane` przy zmianie szerokości okna (`820 px` vs `700 px`):**
+1. **Adaptacyjny układ `SplitPane` przy zmianie szerokości okna (`820 px` vs `700 px`)**
    - **Plik:** `MainController.java` → wewnątrz klasy **dopisać** metodę `updateSplitOrientation(double width)`, a na końcu metody `initialize()` zarejestrować nasłuchiwacz `root.widthProperty()` (import `javafx.geometry.Orientation`):
 
      <figure class="code-example" markdown="1">
@@ -1802,43 +1831,56 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
              dataSplit.setDividerPositions(0.45);
          } else if (width >= 760 && dataSplit.getOrientation() != Orientation.HORIZONTAL) {
              dataSplit.setOrientation(Orientation.HORIZONTAL);
-             dataSplit.setDividerPositions(0.32);
+             dataSplit.setDividerPositions(0.29);
          }
      }
      ```
 
      </figure>
 
-   - **Sprawdzenie etapu 1:** uruchomić `javafx:run`, wpisać w formularzu w polu `Wartość` liczbę `7,25`, ustawić szerokość okna na około **`820 px`** (formularz znajduje się **po lewej stronie obok tabeli**), a następnie zwęzić okno do około **`700 px`** — formularz przechodzi **nad tabelę** (układ pionowy `0.45`). Ponownie poszerzyć okno powyżej `820 px` — formularz wraca obok tabeli (`0.32`), a wpisana wartość `7,25` pozostaje w polu.
+   - **Sprawdzenie:** uruchomić `javafx:run`, wpisać w formularzu w polu `Wartość` liczbę `7,25`, ustawić szerokość okna na około **`820 px`** (formularz znajduje się **po lewej stronie obok tabeli**), a następnie zwęzić okno do około **`700 px`** — formularz przechodzi **nad tabelę** (układ pionowy `0.45`). Ponownie poszerzyć okno powyżej `820 px` — formularz wraca obok tabeli (`0.29`), a wpisana wartość `7,25` pozostaje w polu.
 
-2. **Etap 2 — arkusze CSS (`base.css`, `light.css`, `dark.css`) oraz ręczne przełączanie `Jasny` i `Ciemny`:**
+2. **Arkusze CSS (`base.css`, `light.css`, `dark.css`) oraz ręczne przełączanie `Jasny` i `Ciemny`**
    - Utworzyć trzy arkusze stylów w katalogu `src/main/resources/css/` (z akcentem `#0F766E` dla motywu jasnego oraz `#5EEAD4` dla ciemnego):
 
      <figure class="code-example" markdown="1">
      <figcaption>src/main/resources/css/base.css (nowy plik)</figcaption>
 
      ```css
-     .root {
-         -fx-font-family: "Segoe UI", sans-serif;
-         -fx-font-size: 14px;
-     }
-     .app-root { -fx-background-color: -fx-background; }
-     .page-title { -fx-font-size: 1.35em; -fx-font-weight: bold; }
-     .metric-card {
+     .root { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; }
+     .app-root, .workspace-split { -fx-background-color: -fx-background; }
+     .workspace-split { -fx-padding: 0 14 10 14; }
+     .workspace-split > .split-pane-divider { -fx-padding: 0 3; -fx-background-color: -fx-background; }
+     .filter-toolbar, .card-panel, .card-panel > .viewport, .metric-card, .status-bar,
+     .menu-bar, .tab-pane > .tab-content-area {
          -fx-background-color: -fx-control-inner-background;
-         -fx-background-radius: 10;
+     }
+     .filter-toolbar, .card-panel, .status-bar, .table-view { -fx-border-color: app-border; }
+     .filter-toolbar { -fx-padding: 10 16; }
+     .status-bar { -fx-padding: 5 10; }
+     .toolbar-label, .section-title, .tab-label { -fx-font-weight: bold; }
+     .page-title { -fx-font-size: 1.2em; -fx-font-weight: bold; }
+     .metric-card {
          -fx-border-color: app-border app-border app-border -fx-accent;
          -fx-border-width: 1 1 1 4;
-         -fx-border-radius: 10;
+         -fx-alignment: center-left;
+         -fx-min-height: 84;
      }
      .metric-title { -fx-text-fill: app-muted; -fx-font-size: 0.9em; }
-     .metric-value { -fx-font-size: 1.45em; -fx-font-weight: bold; }
-     .metric-subtitle { -fx-text-fill: -fx-accent; -fx-font-size: 0.9em; }
-     .status-bar {
-         -fx-padding: 8 16 8 16;
+     .metric-value { -fx-font-size: 1.55em; -fx-font-weight: bold; }
+     .metric-subtitle, .status-accent { -fx-text-fill: -fx-accent; }
+     .btn-primary { -fx-background-color: #0f766e; -fx-text-fill: white; -fx-background-radius: 0; }
+     .table-row-cell:filled:odd { -fx-background-color: app-stripe; }
+     .table-row-cell:filled:selected { -fx-background-color: -fx-selection-bar; }
+     .table-cell { -fx-border-color: transparent app-border app-border transparent; }
+     .table-view { -fx-fixed-cell-size: 28; }
+     .table-row-cell:empty, .table-row-cell:empty .table-cell {
          -fx-background-color: -fx-control-inner-background;
-         -fx-border-color: app-border transparent transparent transparent;
+         -fx-border-color: transparent;
      }
+     .table-cell.number-col { -fx-alignment: center-right; -fx-font-weight: bold; }
+     .tab-pane > .tab-content-area { -fx-padding: 8; }
+     .loading-overlay { -fx-background-color: rgba(15,23,42,0.70); }
      .chart-plot-background { -fx-background-color: -fx-control-inner-background; }
      .axis { -fx-tick-label-fill: -fx-text-background-color; }
      ```
@@ -1851,14 +1893,15 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
      ```css
      /* Zawartość pliku src/main/resources/css/light.css */
      .root {
-         -fx-base: #edf1f6;
-         -fx-background: #f7f9fc;
+         -fx-base: #f1f5f9;
+         -fx-background: #f8fafc;
          -fx-control-inner-background: #ffffff;
-         -fx-text-background-color: #1f2937;
+         -fx-text-background-color: #0f172a;
+         app-stripe: #f1f5f9;
          -fx-accent: #0F766E;
          -fx-focus-color: #0F766E;
-         app-muted: #5b6878;
-         app-border: #d6dee9;
+         app-muted: #475569;
+         app-border: #cbd5e1;
          app-error: #b42318;
      }
      ```
@@ -1866,14 +1909,15 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
      ```css
      /* Zawartość pliku src/main/resources/css/dark.css */
      .root {
-         -fx-base: #283241;
-         -fx-background: #1b2430;
-         -fx-control-inner-background: #242f3e;
-         -fx-text-background-color: #edf2f8;
+         -fx-base: #1e293b;
+         -fx-background: #0f172a;
+         -fx-control-inner-background: #1e293b;
+         -fx-text-background-color: #f8fafc;
+         app-stripe: #172033;
          -fx-accent: #5EEAD4;
          -fx-focus-color: #5EEAD4;
-         app-muted: #a9b6c7;
-         app-border: #3c4a5d;
+         app-muted: #cbd5e1;
+         app-border: #334155;
          app-error: #ffb4ab;
      }
      ```
@@ -1954,8 +1998,8 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
 
      </figure>
 
-   - **Plik:** `FxApp.java` → w metodzie `start(...)` po utworzeniu `Scene scene = new Scene(root, 1080, 720);`: **dopisać** `ThemeManager themeManager = new ThemeManager(); themeManager.registerScene(scene); controller.setThemeManager(themeManager);`.
-   - **Plik:** `MainController.java` → **dopisać** pole `private ThemeManager themeManager;`, metodę `setThemeManager(...)` oraz **zastąpić** tymczasową metodę `onThemeChange()`:
+   - W `FxApp.start(...)` pomiędzy `stage.setScene(scene);` a `stage.show();` wstawić `ThemeManager themeManager = new ThemeManager(); themeManager.registerScene(scene); controller.setThemeManager(themeManager);`.
+   - **Plik:** `MainController.java` → **dopisać** pole `@FXML private Label themeLabel;`, pole `private ThemeManager themeManager;`, metodę `setThemeManager(...)` oraz **zastąpić** tymczasową metodę `onThemeChange()`:
 
      <figure class="code-example" markdown="1">
      <figcaption>Podłączenie ThemeManager w MainController.java</figcaption>
@@ -1970,6 +2014,9 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
              case DARK -> darkThemeItem.setSelected(true);
              case SYSTEM -> systemThemeItem.setSelected(true);
          }
+         javafx.application.Platform.getPreferences().colorSchemeProperty()
+                 .addListener((o, previous, current) -> updateThemeLabel());
+         updateThemeLabel();
      }
 
      @FXML
@@ -1978,23 +2025,35 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
          if (lightThemeItem.isSelected()) themeManager.setMode(ThemeMode.LIGHT);
          else if (darkThemeItem.isSelected()) themeManager.setMode(ThemeMode.DARK);
          else themeManager.setMode(ThemeMode.SYSTEM);
+         updateThemeLabel();
+     }
+
+     private void updateThemeLabel() {
+         boolean dark = themeManager.getMode() == ThemeMode.DARK
+                 || (themeManager.getMode() == ThemeMode.SYSTEM && javafx.application.Platform.getPreferences()
+                         .getColorScheme() == javafx.application.ColorScheme.DARK);
+         themeLabel.setText("· Motyw: " + (dark ? "Ciemny" : "Jasny"));
+         if (root.getScene() != null && root.getScene().getWindow() instanceof Stage stage) {
+             stage.setTitle("EkoPanel GUS BDL — etap 2 (JavaFX 27: FXML + MetricCard + FilteredList, motyw "
+                     + (dark ? "ciemny" : "jasny") + ")");
+         }
      }
      ```
 
      </figure>
 
-     Dodatkowo w `MainController` w metodzie `onShowRegionDetails()` zastąpić ręczne kopiowanie arkuszy wywołaniem `if (themeManager != null) { themeManager.registerScene(dialogScene); dialog.setOnHidden(ev -> themeManager.unregisterScene(dialogScene)); }`, a w metodach `showError(...)`, `onDelete()` oraz `onAbout()` przed `showAndWait()` dopisać `if (themeManager != null) themeManager.styleDialog(...);`.
-   - **Sprawdzenie etapu 2:** uruchomić `javafx:run`, zaimportować `data/observations.csv`, wpisać w formularzu wartość `7,25` i kliknąć kolejno `Motyw → Ciemny` oraz `Motyw → Jasny`:
+     W `onShowRegionDetails()` zastąpić kopiowanie arkuszy przez `themeManager.registerScene(dialogScene); dialog.setOnHidden(ev -> themeManager.unregisterScene(dialogScene));`. W `showError(...)` przed `alert.showAndWait()` dodać `themeManager.styleDialog(alert);`. W `onAbout()` przed `info.showAndWait()` dodać `themeManager.styleDialog(info);`. W `onDelete()` umieścić `themeManager.styleDialog(confirm);` przed warunkiem `if (confirm.showAndWait()...)`.
+   - **Sprawdzenie:** uruchomić `javafx:run`, zaimportować `data/observations.csv`, wpisać w formularzu wartość `7,25` i kliknąć kolejno `Widok → Motyw → Ciemny` oraz `Widok → Motyw → Jasny`:
      - kolory tła, tabeli, wykresu `LineChart` i kart `MetricCard` (`#5EEAD4` vs `#0F766E`) zmieniają się natychmiast bez utraty wpisanej wartości `7,25` i bez resetowania tabeli;
      - w motywie ciemnym otwarte okno `Szczegóły regionu…` oraz dialog `Pomoc → O programie EkoPanel` mają ciemne tło i jasny tekst.
 
-3. **Etap 3 — sprawdzenie trybu `Systemowy` i zapamiętania wyboru po restarcie:**
+3. **Sprawdzenie trybu `Systemowy` i zapamiętania wyboru po restarcie**
    - Wykonać trzy próby bez zmian w kodzie:
-     1. Wybrać w menu `Motyw → Ciemny`, zamknąć aplikację (`Ctrl+Q`) i ponownie uruchomić `javafx:run` — okno otwiera się od razu w motywie ciemnym, a w menu `Motyw` zaznaczona jest pozycja `Ciemny`.
+     1. Wybrać w menu `Widok → Motyw → Ciemny`, zamknąć aplikację (`Ctrl+Q`) i ponownie uruchomić `javafx:run` — okno otwiera się od razu w motywie ciemnym, a w menu `Motyw` zaznaczona jest pozycja `Ciemny`.
      2. Przy wybranym ręcznie wariancie `Ciemny` przełączyć tryb jasny/ciemny w ustawieniach systemu Windows (**Ustawienia → Personalizacja → Kolory**) — wygląd aplikacji nie zmienia się (ręczny wybór nie jest nadpisywany).
-     3. Przełączyć w menu na `Motyw → Systemowy` i zmienić motyw w ustawieniach systemu Windows podczas działania aplikacji — kolory otwartego okna przełączają się w locie bez restartu.
+     3. Przełączyć w menu na `Widok → Motyw → Systemowy` i zmienić motyw w ustawieniach systemu Windows podczas działania aplikacji — kolory otwartego okna przełączają się w locie bez restartu.
 
-4. **Etap 4 — testy skalowania HiDPI (100%, 150%, 200%) i raport w `docs/lab2.md`:**
+4. **Testy skalowania HiDPI (100%, 150%, 200%) i raport w `docs/lab2.md`**
    - Wykonać [macierz 12 prób DPI i motywów](../../jakosc-gui.html) dla trzech skal (`100%`, `150%`, `200%`), dwóch motywów (`Jasny`, `Ciemny` w trybie `Systemowy`) oraz dwóch szerokości okna (wąskie `700 px` i szerokie `1080 px`). Jeżeli zmiana skali systemowej w Windows nie jest możliwa, wykonać próby pomocnicze przez tymczasowe dopisanie `<option>-Dglass.win.uiScale=150%</option>` (a następnie `200%`) wewnątrz `<options>` wtyczki `javafx-maven-plugin` w `pom.xml` (po zakończeniu prób usunąć opcję wymuszającą skalę, zachowując `--enable-native-access=javafx.graphics`).
    - Utworzyć plik `docs/lab2.md` według poniższego szablonu (pierwszy wiersz pokazuje wzór opisu wyniku, pozostałe należy wypełnić na podstawie własnych prób):
 
@@ -2007,7 +2066,7 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
      - **Środowisko:** JDK 27 GA, JavaFX 27, system Windows 11, rozdzielczość ekranu: ...
      - **Sposób uzyskania skali:** skala systemowa Windows / skala wymuszona JVM (`-Dglass.win.uiScale=...`)
 
-     ## Macierz 12 prób GUI (w trybie Motyw → Systemowy)
+     ## Macierz 12 prób GUI (w trybie Widok → Motyw → Systemowy)
 
      | Skala | Jasny, wąskie (700 px) | Jasny, szerokie (1080 px) | Ciemny, wąskie (700 px) | Ciemny, szerokie (1080 px) |
      |---|---|---|---|---|
@@ -2023,7 +2082,7 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
 
      </figure>
 
-   - **Sprawdzenie etapu 4:** przy skali `200%` w oknie `700 px` i `1080 px` żaden tekst na przyciskach, w kartach `MetricCard`, w komórkach tabeli ani w oknie `Szczegóły regionu…` nie jest ucięty w sposób uniemożliwiający odczyt liczb, a `ScrollPane` pozwala przewinąć cały formularz.
+   - **Sprawdzenie:** przy skali `200%` w oknie `700 px` i `1080 px` żaden tekst na przyciskach, w kartach `MetricCard`, w komórkach tabeli ani w oknie `Szczegóły regionu…` nie jest ucięty w sposób uniemożliwiający odczyt liczb, a `ScrollPane` pozwala przewinąć cały formularz.
 
 <figure class="image-example" markdown="1">
   <img src="assets/ekopanel-fx-dark.png" alt="Główne okno aplikacji w JavaFX 27 przełączone do motywu ciemnego (dark.css)">
@@ -2035,11 +2094,11 @@ Adaptacyjny układ, motywy i testy skalowania należy wdrożyć w czterech spraw
 Przed spakowaniem projektu należy przejść poniższy scenariusz weryfikacyjny od czystego uruchomienia:
 
 1. W panelu **Maven → `ekopanel-fx` → Lifecycle** uruchomić `clean`, a następnie `compile` (`BUILD SUCCESS`), po czym uruchomić aplikację przez **Plugins → javafx → `javafx:run`**.
-2. Wybrać `Plik → Importuj pakiet GUS CSV…` (`Ctrl+O`) i wskazać `data/observations.csv` — pasek statusu potwierdza wczytanie **75 obserwacji**, a dla `UNEMP_RATE` widocznych jest **25 wierszy** i miary `4,73 %`, `4,30 %`, `1,66 p.p.`.
+2. Wybrać `Widok → Motyw → Jasny` i `Plik → Importuj pakiet GUS CSV…` (`Ctrl+O`). Wskazać `data/observations.csv`. Przy szerokości około `1240` porównać okno z pierwszym PNG. Status potwierdza 75 obserwacji i motyw jasny. Widać dwie zakładki, a w `Tabela obserwacji (25)` pierwszy wiersz zaczyna się od `PL82 | Podkarpackie | UNEMP_RATE | 2020 | 9,10`. Cztery karty pokazują `25`, `4,73 % / 4,30 %`, `2,70 % – 9,10 %` i `s = 1,66 % · d = 1,23 %`.
 3. Ponownie wywołać `Ctrl+O` i wskazać `data/observations-bledne.csv` — pojawia się komunikat o błędzie w **wierszu 77**, a w aplikacji pozostaje dotychczasowe **75 obserwacji**.
-4. W formularzu kliknąć `Nowa` (`Ctrl+N`) i `Zapisz` (`Ctrl+S`) dla `2025 / PL82 / UNEMP_RATE / 5,80`, dwukrotnie kliknąć komórkę `5,80` w tabeli i zmienić ją na `5,60`, sprawdzić na zakładce `Wykres` wydłużenie osi lat do `2025`, odznaczyć i zaznaczyć `Analiza`, a następnie usunąć rekord `2025` przyciskiem `Usuń` z potwierdzeniem.
-5. Kliknąć `Szczegóły regionu…` (`Ctrl+I`) dla `PL82` — sprawdzić kartę `6,10 %` za 2024 r. i średnią `7,54` z `5` lat w tabeli, po czym zamknąć okno klawiszem `Escape`.
-6. W zakładce `Kalkulator` sprawdzić wynik dla `4520,00` i `6980,00` (`+54,42 %`) oraz komunikat błędu dla `0,00`.
-7. Zwęzić okno z `820 px` do `700 px` (przełączenie `SplitPane` w pion), wybrać `Motyw → Ciemny`, zamknąć program (`Ctrl+Q`) i uruchomić ponownie `javafx:run` — potwierdzić start w motywie ciemnym.
+4. Nacisnąć `Ctrl+N`, dodać `2025 / PL82 / UNEMP_RATE / 5,80`, dwukrotnie kliknąć `5,80`, wpisać `5,60` i zatwierdzić klawiszem `Enter`. Na wykresie sprawdzić punkt dla 2025 r. W tabeli zmienić `Weryfikacja` na `Nie`, następnie na `Tak`, zaznaczyć ten wiersz i kliknąć `Usuń zaznaczony`.
+5. Wybrać `PL82 — Podkarpackie` w filtrze i nacisnąć `Ctrl+D`. Porównać drugie okno z PNG. Odczytać trzy średnie (`7,54 %`, `5 616,00 PLN`, `6 460,00 PLN`) i wartości w wierszu `2024`. Zamknąć klawiszem `Esc`.
+6. Wybrać `Widok → Kalkulator dynamiki` (`Ctrl+3`). Sprawdzić wynik dla `4520,00` i `6980,00` (`+54,42 %`) oraz błąd dla `0,00`. Zamknąć zakładkę kalkulatora krzyżykiem.
+7. Ponownie zaimportować `observations.csv` i wybrać `Widok → Motyw → Ciemny`. Porównać okno z trzecim PNG. Liczby i układ pozostają takie jak w motywie jasnym, karty mają jasnoturkusowe paski, wiersze tabeli dwa odcienie granatu, a status kończy się tekstem `Motyw: Ciemny`. Zwęzić okno do `700`, sprawdzić formularz nad tabelą i ponownie uruchomić aplikację, aby sprawdzić zapamiętanie motywu.
 
 **Do oddania:** projekt `ekopanel-fx`, pliki `main-view.fxml`, `metric-card.fxml`, `region-details.fxml`, arkusze CSS, dane GUS BDL, uzupełniony raport `docs/lab2.md` i zrzuty ekranu.

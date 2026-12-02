@@ -69,7 +69,7 @@ Należy wykonywać zadania w podanej kolejności. Wszystkie zadania są wymagane
 
    </details>
 
-3. Odszukać metodę `main()` w projekcie (w panelu **Project** rozwinąć `src/main/java` → `pl.uczelnia.lab1` → `Main.java`) i uruchomić ją zieloną strzałką na lewym marginesie edytora (**Run 'Main.main()'**). Po uruchomieniu programu kliknąć przycisk `Przywitaj`, sprawdzić zmianę etykiety na `Interfejs reaguje na zdarzenie`, a następnie upewnić się w dolnym panelu **Run** (w oknie IntelliJ IDEA), że w konsoli nie pojawiają się żadne błędy ani wyjątki.
+3. **Odczekać, aż na dolnym pasku stanu IntelliJ IDEA zakończy się pierwszy import projektu i indeksowanie (`Importing Maven projects…` oraz `Indexing…`)**, a następnie odszukać metodę `main()` w projekcie (w panelu **Project** rozwinąć `src/main/java` → `pl.uczelnia.lab1` → `Main.java`) i uruchomić ją zieloną strzałką na lewym marginesie edytora (**Run 'Main.main()'**). *(Uwaga: kliknięcie `Run` przed zakończeniem indeksowania wywołuje błąd `Source option 8 is no longer supported` z podpowiedzią `Switch to 9` — nie należy klikać `Switch to 9`, lecz zaczekać na koniec paska postępu i wykonać **Reload All Maven Projects**).* Po uruchomieniu programu kliknąć przycisk `Przywitaj`, sprawdzić zmianę etykiety na `Interfejs reaguje na zdarzenie`, a następnie upewnić się w dolnym panelu **Run** (w oknie IntelliJ IDEA), że w konsoli nie pojawiają się żadne błędy ani wyjątki.
 
    <details markdown="1">
    <summary><strong>Dlaczego program potrzebuje statycznej metody main() i czy może być ich kilka?</strong></summary>

@@ -38,7 +38,7 @@ oraz [wydanie i wymagania JavaFX 27](https://gluonhq.com/products/javafx/openjfx
 2. W polu JDK wskazać JDK 27 GA albo użyć **Download JDK → Version 27**, w polu **Vendor** wybrać **Oracle OpenJDK** (ewentualnie **Eclipse Temurin**, **Amazon Corretto** lub **Azul Zulu** — bez oznaczenia Early Access). Środowisko uruchomieniowe IDE nie zastępuje JDK projektu.
 3. Ustawić GroupId `pl.uczelnia` i ArtifactId `lab1`. W kolejnych projektach zmieniać numer laboratorium.
 4. Otworzyć `pom.xml` i zastosować poniższy szablon. Zależności z instrukcji umieszczać w `dependencies`, a pluginy w `build/plugins`.
-5. Po zmianie POM zsynchronizować Maven przez **Load Maven Changes / Reload All Maven Projects**. Nazwa polecenia zależy od wersji IDE.
+5. Po otwarciu projektu lub każdej zmianie `pom.xml` zsynchronizować Maven przez **Load Maven Changes / Reload All Maven Projects** (`Ctrl+Shift+O`) i **odczekać, aż na dolnym pasku stanu IntelliJ IDEA całkowicie zniknie pasek postępu (`Importing Maven projects…`, `Resolving dependencies…` oraz `Indexing…`)**. Przedwczesne kliknięcie `Run` lub `Build` przed wczytaniem `pom.xml` uruchamia kompilację z tymczasowym poziomem Java 8 (`--source 8`).
 6. W `src/main/java` utworzyć pakiet `pl.uczelnia.lab1` i klasę `Main`. Pierwszą linią pliku powinno być `package pl.uczelnia.lab1;`.
 7. Uruchomić `main` zieloną strzałką przy metodzie. Komunikaty i wyjątki są widoczne w konsoli **Run**.
 
@@ -152,6 +152,7 @@ należy sprawdzić po przygotowaniu zależności i danych.
 
 | Objaw | Co sprawdzić |
 |---|---|
+| `Source option 8 is no longer supported` / podpowiedź `Switch to 9` | uruchomiono projekt przed zakończeniem importu Mavena i indeksowania albo w `pom.xml` brakuje `<maven.compiler.release>27</maven.compiler.release>`; **nie klikać `Switch to 9`** — odczekać na koniec paska postępu u dołu okna, sprawdzić `<properties>` w `pom.xml` i wykonać **Reload All Maven Projects** (`Ctrl+Shift+O`); jeśli wcześniej kliknięto `Switch to 9`, w **Settings → Build, Execution, Deployment → Compiler → Java Compiler** zmienić **Target bytecode version** modułu na **27** i przeładować Mavena |
 | `invalid target release: 27` | Maven używa niewłaściwego JDK; należy ustawić JDK 27 w Runnerze lub `JAVA_HOME` terminala |
 | czerwone importy biblioteki | zapis POM, synchronizacja Maven, dostęp do repozytorium zależności |
 | `JavaFX runtime components are missing` | należy uruchomić `javafx:run`, a nie klasę z błędną konfiguracją classpath |
